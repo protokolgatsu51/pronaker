@@ -12,10 +12,15 @@ Falls back to generate.py's reportlab/Helvetica engine if Playwright or a
 browser binary isn't available (see build_pdf_with_fallback).
 """
 
+import math
 import os
 import sys
 import tempfile
 from pathlib import Path
+
+def _snap_chromium_pt(pt):
+    # Chromium Skia/PDF snaps page boxes to 0.24pt (1/300 in = 0.24pt); matching @page prevents a 1px white bottom edge
+    return round(math.ceil(pt / 0.24) * 0.24, 2)
 
 from paths import base_dir, is_frozen
 
@@ -75,6 +80,7 @@ def _render_card_html(name, position, asset_prefix, sides="2",
         custom_font_name_filename = kwargs["custom_font_name"]
 
     pw, ph = PAPER_PAGE_SIZES.get(str(paper_size).lower(), (PAGE_W_PT, PAGE_H_PT))
+    pw, ph = _snap_chromium_pt(pw), _snap_chromium_pt(ph)
     return template.render(
         name=name,
         position=position,
@@ -121,6 +127,7 @@ def build_pdf(name, position, output_path, sides="2",
 
     asset_prefix = _file_uri(STATIC_DIR) + "/"
     pw, ph = PAPER_PAGE_SIZES.get(str(paper_size).lower(), (PAGE_W_PT, PAGE_H_PT))
+    pw, ph = _snap_chromium_pt(pw), _snap_chromium_pt(ph)
 
     html = _render_card_html(
         name, position, asset_prefix,
@@ -236,6 +243,7 @@ def _render_cards_multipage_html(cards, asset_prefix, sides="2",
         custom_font_name_filename = kwargs["custom_font_name"]
 
     pw, ph = PAPER_PAGE_SIZES.get(str(paper_size).lower(), (PAGE_W_PT, PAGE_H_PT))
+    pw, ph = _snap_chromium_pt(pw), _snap_chromium_pt(ph)
     return template.render(
         cards=cards,
         asset_prefix=asset_prefix,
@@ -306,6 +314,7 @@ def build_pdf_multipage(rows, output_path, sides="2",
 
         asset_prefix = _file_uri(STATIC_DIR) + "/"
         pw, ph = PAPER_PAGE_SIZES.get(str(paper_size).lower(), (PAGE_W_PT, PAGE_H_PT))
+        pw, ph = _snap_chromium_pt(pw), _snap_chromium_pt(ph)
         html = _render_cards_multipage_html(
             cards, asset_prefix,
             sides=sides,

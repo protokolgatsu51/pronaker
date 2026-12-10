@@ -4571,7 +4571,7 @@
               <div class="preview-scale-wrap">
                 <div class="preview-inner" id="previewInner">
                   <div id="card">
-                    <img id="bg" src="{{ url_for('static', filename='template_background_preview.webp') }}" alt="Background Template">
+                    <img id="bg" src="{{ url_for('static', filename='template_background_preview.webp') }}?v=20261210c" alt="Background Template">
                     <div id="block-normal" class="block"></div>
                     <div id="block-flip" class="block"></div>
                   </div>
@@ -4600,7 +4600,7 @@
                 <div class="preview-scale-wrap bulk-active-scale-wrap">
                   <div class="preview-inner" id="bulkActivePreviewInner">
                     <div id="card-bulk-active" class="card-element">
-                      <img id="bg-bulk-active" src="{{ url_for('static', filename='template_background_preview.webp') }}" alt="Card Background">
+                      <img id="bg-bulk-active" src="{{ url_for('static', filename='template_background_preview.webp') }}?v=20261210c" alt="Card Background">
                       <div id="block-normal-bulk-active" class="block"></div>
                       <div id="block-flip-bulk-active" class="block"></div>
                     </div>
@@ -4688,7 +4688,7 @@
                   <div class="sheet-scale-wrap">
                     <div class="sheet-preview-inner" id="sheetPreviewInner">
                       <div id="card-sheet" class="card-element">
-                        <img id="bg-sheet" src="{{ url_for('static', filename='template_background_preview.webp') }}" alt="Background Template">
+                        <img id="bg-sheet" src="{{ url_for('static', filename='template_background_preview.webp') }}?v=20261210c" alt="Background Template">
                         <div id="block-normal-sheet" class="block"></div>
                         <div id="block-flip-sheet" class="block"></div>
                       </div>
@@ -4951,13 +4951,13 @@
   </section>
 
   <!-- Scripts -->
-  <script src="{{ url_for('static', filename='nametag.js') }}?v=20261210"></script>
+  <script src="{{ url_for('static', filename='nametag.js') }}?v=20261210c"></script>
   <script src="{{ url_for('static', filename='dropdown.js') }}?v=20261124a"></script>
   <script>
     let currentTab = "single";
     let currentBulkIndex = 0;
 
-    const BG_TEMPLATE_URL = "{{ url_for('static', filename='template_background_preview.webp') }}";
+    const BG_TEMPLATE_URL = "{{ url_for('static', filename='template_background_preview.webp') }}?v=20261210c";
 
     // Global settings state
     let currentContentMode = "both";
@@ -8811,11 +8811,20 @@
             .bg-img {
               position: absolute;
               left: 0; top: 0;
-              width: ${pageWPt};
-              height: ${pageHPt};
+              width: 100%;
+              height: 100%;
               display: block;
               -webkit-print-color-adjust: exact !important;
               print-color-adjust: exact !important;
+            }
+            @media print {
+              html, body {
+                width: 100% !important;
+              }
+              .card-page {
+                width: 100vw !important;
+                height: 100vh !important;
+              }
             }
             .block {
               position: absolute;
@@ -8831,7 +8840,7 @@
         </head>
         <body>
           ${cardsHtml}
-          <script src="/static/nametag.js?v=20261210"><\/script>
+          <script src="/static/nametag.js?v=20261210c"><\/script>
           <script>
             async function doPrint() {
               if (window.setNameFontFamily) window.setNameFontFamily('${currentFontNameFamily}');

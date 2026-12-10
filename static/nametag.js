@@ -14,7 +14,7 @@ const CARD = {
   PAGE_W: 841.89,      // pt (Standard A4 width: 297mm = 841.89pt)
   PAGE_H: 372.72,      // pt
   CENTER_X: 420.95,    // pt - exact horizontal center (PAGE_W / 2 = 841.89 / 2)
-  OPTICAL_CENTER_Y: 97.45,    // pt - exact optical vertical center of card content
+  OPTICAL_CENTER_Y: 92.6,     // pt - calibrated midpoint matching both PDF and Web preview white canvas
   NAME_BASELINE_Y: 102.5,     // pt from bottom
   NAME_TO_POSITION_GAP: 40.0, // pt, baseline to baseline
   POSITION_LINE_GAP: 20.0,    // pt, baseline to baseline between wrapped lines
@@ -549,22 +549,49 @@ function layoutPositionOnly(text, maxChars = 128, fontFamily = null, customSizeP
 }
 
 // Font metrics helper to support dynamic optical centering across various typography
+// capRatio: CapHeight / em, ascentRatio: lowercase ascender / em, descentRatio: descender / em, cssBaseRatio: baseline from top of line-height:1 box
 function getFontMetrics(fontFamily) {
   const f = (fontFamily || "").toLowerCase();
-  if (f.includes("times") || f.includes("garamond") || f.includes("georgia")) {
-    return { ascentRatio: 0.69, descentRatio: 0.22 };
+  if (f.includes("times")) {
+    return { capRatio: 0.67, ascentRatio: 0.70, descentRatio: 0.21, cssBaseRatio: 0.83 };
   }
-  if (f.includes("myriad") || f.includes("arial") || f.includes("calibri")) {
-    return { ascentRatio: 0.72, descentRatio: 0.24 };
+  if (f.includes("garamond")) {
+    return { capRatio: 0.66, ascentRatio: 0.70, descentRatio: 0.29, cssBaseRatio: 0.85 };
   }
-  if (f.includes("roboto") || f.includes("open sans")) {
-    return { ascentRatio: 0.73, descentRatio: 0.23 };
+  if (f.includes("georgia")) {
+    return { capRatio: 0.69, ascentRatio: 0.72, descentRatio: 0.22, cssBaseRatio: 0.85 };
+  }
+  if (f.includes("calibri")) {
+    return { capRatio: 0.63, ascentRatio: 0.67, descentRatio: 0.18, cssBaseRatio: 0.84 };
+  }
+  if (f.includes("myriad")) {
+    return { capRatio: 0.68, ascentRatio: 0.71, descentRatio: 0.24, cssBaseRatio: 0.87 };
+  }
+  if (f.includes("arial")) {
+    return { capRatio: 0.72, ascentRatio: 0.74, descentRatio: 0.21, cssBaseRatio: 0.85 };
+  }
+  if (f.includes("open sans")) {
+    return { capRatio: 0.71, ascentRatio: 0.75, descentRatio: 0.24, cssBaseRatio: 0.89 };
+  }
+  if (f.includes("roboto")) {
+    return { capRatio: 0.71, ascentRatio: 0.75, descentRatio: 0.21, cssBaseRatio: 0.85 };
   }
   if (f.includes("jakarta")) {
-    return { ascentRatio: 0.74, descentRatio: 0.24 };
+    return { capRatio: 0.75, ascentRatio: 0.77, descentRatio: 0.22, cssBaseRatio: 0.91 };
   }
   // Default (Montserrat & custom)
-  return { ascentRatio: 0.75, descentRatio: 0.25 };
+  return { capRatio: 0.70, ascentRatio: 0.74, descentRatio: 0.22, cssBaseRatio: 0.845 };
+}
+
+function getEffectiveInkBounds(firstLine, lastLine, topSize, botSize, topMetrics, botMetrics, textCase) {
+  const isUpper = textCase === "uppercase";
+  const hasLowerAsc = !isUpper && /[a-z]/.test(firstLine || "");
+  const hasLowerDesc = !isUpper && /[gjpqy,]/.test(lastLine || "");
+  const hasUpperQ = isUpper && /Q/.test(lastLine || "");
+  return {
+    topAscent: (hasLowerAsc ? topMetrics.ascentRatio : topMetrics.capRatio) * topSize,
+    botDescent: hasLowerDesc ? (botMetrics.descentRatio * botSize) : (hasUpperQ ? 0.11 * botSize : 0.0),
+  };
 }
 
 // Calculates aesthetically proportional spacing gap based on font sizes and font metrics.
@@ -580,8 +607,8 @@ function calculateAutoSpacingGap(nameFontSize, posFontSize, nameFontFamily, posF
 
 // top offset (pt, from the top of the page) for a text box whose baseline
 // should land at `baselineFromBottomPt`, given line-height:1.
-function boxTopForBaseline(baselineFromBottomPt, fontSizePt, ascentRatio = null) {
-  const ratio = (ascentRatio !== null && ascentRatio !== undefined) ? ascentRatio : CARD.ASCENT_RATIO;
+function boxTopForBaseline(baselineFromBottomPt, fontSizePt, cssBaseRatio = null) {
+  const ratio = (cssBaseRatio !== null && cssBaseRatio !== undefined) ? cssBaseRatio : 0.86;
   return CARD.PAGE_H - baselineFromBottomPt - ratio * fontSizePt;
 }
 
@@ -631,7 +658,7 @@ function layoutBlock(container, name, positionLines, options = {}) {
     ? parseFloat(options.horizontalOffset)
     : (CARD.HORIZONTAL_OFFSET || 0.0);
   const cx = CARD.CENTER_X + horizontalOffset;
-  const opticalCenterY = CARD.OPTICAL_CENTER_Y || 97.45;
+  const opticalCenterY = CARD.OPTICAL_CENTER_Y || (92.6 * (CARD.PAGE_H / 372.72));
   const nameMetrics = getFontMetrics(nameFontFamily);
   const posMetrics = getFontMetrics(posFontFamily);
 
@@ -655,17 +682,16 @@ function layoutBlock(container, name, positionLines, options = {}) {
       }
     });
 
-    const nameAscent = nameMetrics.ascentRatio * fontSize;
-    const nameDescent = nameMetrics.descentRatio * fontSize;
     const n = lines.length;
+    const { topAscent, botDescent } = getEffectiveInkBounds(lines[0], lines[n - 1], fontSize, fontSize, nameMetrics, nameMetrics, textCase);
     const autoLineGap = Math.max(fontSize * 1.15, fontSize + 6.0);
     const hasManualSpacing = (options.isAutoSpacing === false && options.spacingGap !== undefined && options.spacingGap !== null && options.spacingGap !== "auto");
     const lineGap = hasManualSpacing ? parseFloat(options.spacingGap) : autoLineGap;
-    const topBaseline = opticalCenterY + ((n - 1) * lineGap + nameDescent - nameAscent) / 2.0;
+    const topBaseline = opticalCenterY + ((n - 1) * lineGap + botDescent - topAscent) / 2.0;
 
     for (let i = 0; i < n; i++) {
       const baseline = topBaseline - i * lineGap;
-      const top = boxTopForBaseline(baseline, fontSize, nameMetrics.ascentRatio);
+      const top = boxTopForBaseline(baseline, fontSize, nameMetrics.cssBaseRatio);
       container.appendChild(makeLine(lines[i], {
         top: top,
         left: cx - CARD.MAX_TEXT_WIDTH / 2,
@@ -697,17 +723,16 @@ function layoutBlock(container, name, positionLines, options = {}) {
       }
     });
 
-    const posAscent = posMetrics.ascentRatio * finalSize;
-    const posDescent = posMetrics.descentRatio * finalSize;
     const n = lines.length;
+    const { topAscent, botDescent } = getEffectiveInkBounds(lines[0], lines[n - 1], finalSize, finalSize, posMetrics, posMetrics, textCase);
     const autoLineGap = Math.max(finalSize * 1.25, finalSize + 4.0);
     const hasManualSpacing = (options.isAutoSpacing === false && options.spacingGap !== undefined && options.spacingGap !== null && options.spacingGap !== "auto");
     const lineGap = hasManualSpacing ? parseFloat(options.spacingGap) : autoLineGap;
-    const topBaseline = opticalCenterY + ((n - 1) * lineGap + posDescent - posAscent) / 2.0;
+    const topBaseline = opticalCenterY + ((n - 1) * lineGap + botDescent - topAscent) / 2.0;
 
     for (let i = 0; i < n; i++) {
       const baseline = topBaseline - i * lineGap;
-      const top = boxTopForBaseline(baseline, finalSize, posMetrics.ascentRatio);
+      const top = boxTopForBaseline(baseline, finalSize, posMetrics.cssBaseRatio);
       container.appendChild(makeLine(lines[i], {
         top: top,
         left: cx - CARD.MAX_TEXT_WIDTH / 2,
@@ -762,22 +787,25 @@ function layoutBlock(container, name, positionLines, options = {}) {
   }
 
   // 3. Mathematical Dynamic Optical Vertical Centering:
-  // Optical vertical center: OPTICAL_CENTER_Y = 97.45 pt
-  // Ensures distance from top fold stripe to top of text equals distance from bottom stripe to bottom of text
+  // Ensures distance from top fold stripe to top ink equals distance from bottom stripe to bottom ink
   const posLineGap = CARD.POSITION_LINE_GAP || 20.0;
-  const nameAscent = nameMetrics.ascentRatio * nameFontSize;
-  const nameDescent = nameMetrics.descentRatio * nameFontSize;
-  const posDescent = posMetrics.descentRatio * posFontSize;
+  const topLineText = safeName || (numPosLines > 0 ? safeLines[0] : "");
+  const botLineText = numPosLines > 0 ? safeLines[numPosLines - 1] : safeName;
+  const topLineSize = safeName ? nameFontSize : posFontSize;
+  const botLineSize = numPosLines > 0 ? posFontSize : nameFontSize;
+  const topLineMetrics = safeName ? nameMetrics : posMetrics;
+  const botLineMetrics = numPosLines > 0 ? posMetrics : nameMetrics;
+  const { topAscent, botDescent } = getEffectiveInkBounds(topLineText, botLineText, topLineSize, botLineSize, topLineMetrics, botLineMetrics, textCase);
 
   let dynamicNameBaselineY;
   if (numPosLines > 0) {
-    dynamicNameBaselineY = opticalCenterY + (effectiveSpacingGap + ((numPosLines - 1) * posLineGap) + posDescent - nameAscent) / 2.0;
+    dynamicNameBaselineY = opticalCenterY + (effectiveSpacingGap + ((numPosLines - 1) * posLineGap) + botDescent - topAscent) / 2.0;
   } else {
-    dynamicNameBaselineY = opticalCenterY - (nameAscent - nameDescent) / 2.0;
+    dynamicNameBaselineY = opticalCenterY + (botDescent - topAscent) / 2.0;
   }
 
   if (safeName) {
-    const nameTop = boxTopForBaseline(dynamicNameBaselineY, nameFontSize, nameMetrics.ascentRatio);
+    const nameTop = boxTopForBaseline(dynamicNameBaselineY, nameFontSize, nameMetrics.cssBaseRatio);
     container.appendChild(makeLine(safeName, {
       top: nameTop,
       left: cx - CARD.NAME_BOX_WIDTH / 2,
@@ -794,7 +822,7 @@ function layoutBlock(container, name, positionLines, options = {}) {
     safeLines.forEach((formattedLine, i) => {
       const baseline = dynamicNameBaselineY - effectiveSpacingGap - i * posLineGap;
       container.appendChild(makeLine(formattedLine, {
-        top: boxTopForBaseline(baseline, posFontSize, posMetrics.ascentRatio),
+        top: boxTopForBaseline(baseline, posFontSize, posMetrics.cssBaseRatio),
         left: cx - CARD.MAX_TEXT_WIDTH / 2,
         width: CARD.MAX_TEXT_WIDTH,
         centerX: cx,
@@ -1346,6 +1374,7 @@ function setPaperSize(paperSize) {
   CARD.PAGE_W = dims.w;
   CARD.PAGE_H = dims.h;
   CARD.CENTER_X = dims.w / 2;
+  CARD.OPTICAL_CENTER_Y = 92.6 * (dims.h / 372.72);
   CARD.NAME_BOX_WIDTH = 625.0 * ratio;
   CARD.MAX_NAME_WIDTH = 625.0 * ratio;
   CARD.MAX_TEXT_WIDTH = 625.0 * ratio;

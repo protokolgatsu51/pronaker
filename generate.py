@@ -968,12 +968,45 @@ def _resolve_reportlab_font(choice, is_bold=False):
         pass
     return NAME_FONT if is_bold else POSITION_FONT
 
+def _get_font_metrics(choice):
+    ch = str(choice or "").lower()
+    if "times" in ch:
+        return (0.67, 0.70, 0.21)
+    if "garamond" in ch:
+        return (0.66, 0.70, 0.29)
+    if "georgia" in ch:
+        return (0.69, 0.72, 0.22)
+    if "calibri" in ch:
+        return (0.63, 0.67, 0.18)
+    if "myriad" in ch or "helvetica" in ch:
+        return (0.72, 0.74, 0.21)
+    if "arial" in ch:
+        return (0.72, 0.74, 0.21)
+    if "open sans" in ch:
+        return (0.71, 0.75, 0.24)
+    if "roboto" in ch:
+        return (0.71, 0.75, 0.21)
+    if "jakarta" in ch:
+        return (0.75, 0.77, 0.22)
+    return (0.70, 0.74, 0.22)
+
+
+def _effective_ink_bounds(first_line, last_line, top_sz, bot_sz, top_metrics, bot_metrics, text_case):
+    is_upper = str(text_case or "uppercase").lower() == "uppercase"
+    has_lower_asc = (not is_upper) and bool(re.search(r'[a-z]', first_line or ""))
+    has_lower_desc = (not is_upper) and bool(re.search(r'[gjpqy,]', last_line or ""))
+    has_upper_q = is_upper and ("Q" in (last_line or ""))
+    top_ascent = (top_metrics[1] if has_lower_asc else top_metrics[0]) * top_sz
+    bot_descent = (bot_metrics[2] * bot_sz) if has_lower_desc else ((0.11 * bot_sz) if has_upper_q else 0.0)
+    return top_ascent, bot_descent
+
+
 def _draw_block(c, name, position_lines, content_mode="both",
                 name_font=None, pos_font=None,
                 name_size=None, pos_size=None,
                 spacing_gap=None, spacing_is_manual=False, text_case="uppercase",
                 center_x=None, max_name_width=None, max_text_width=None,
-                clean_titles_flag=False, horizontal_offset=0.0):
+                clean_titles_flag=False, horizontal_offset=0.0, page_height=None):
     """Draws the text block using local coords where (0,0)
     behaves like the normal (bottom, right-side-up) orientation."""
     n_font = _resolve_reportlab_font(name_font, is_bold=True)
@@ -985,6 +1018,8 @@ def _draw_block(c, name, position_lines, content_mode="both",
     cx = (center_x if center_x is not None else CENTER_X) + float(horizontal_offset or 0.0)
     mw = max_name_width if max_name_width is not None else MAX_NAME_WIDTH
     tw = max_text_width if max_text_width is not None else MAX_TEXT_WIDTH
+    n_metrics = _get_font_metrics(n_font)
+    p_metrics = _get_font_metrics(p_font)
 
     # Only clean academic/religious titles if clean_titles_flag is True (bulk/kemnaker mode)
     if clean_titles_flag and name:
@@ -996,7 +1031,8 @@ def _draw_block(c, name, position_lines, content_mode="both",
         clean_n = sanitize_text(name, preserve_newlines=(content_mode == "name_only")) if name else ""
     safe_name = apply_text_case(clean_n, text_case)
 
-    optical_center_y = 97.45
+    ph_scale = (float(page_height) / PAGE_H) if page_height else 1.0
+    optical_center_y = 92.6 * ph_scale
 
     if content_mode == "name_only":
         if safe_name:
@@ -1009,9 +1045,8 @@ def _draw_block(c, name, position_lines, content_mode="both",
             c.setFont(n_font, sz)
             n = len(lines)
             line_gap = gap if is_manual_gap else max(sz * 1.15, sz + 6.0)
-            name_ascent = 0.75 * sz
-            name_descent = 0.25 * sz
-            top_baseline = optical_center_y + ((n - 1) * line_gap + name_descent - name_ascent) / 2.0
+            top_ascent, bot_descent = _effective_ink_bounds(lines[0], lines[-1], sz, sz, n_metrics, n_metrics, text_case)
+            top_baseline = optical_center_y + ((n - 1) * line_gap + bot_descent - top_ascent) / 2.0
             for idx, line_txt in enumerate(lines):
                 baseline = top_baseline - idx * line_gap
                 c.drawCentredString(cx, baseline, line_txt)
@@ -1031,9 +1066,8 @@ def _draw_block(c, name, position_lines, content_mode="both",
             c.setFont(p_font, sz)
             n = len(lines)
             line_gap = gap if is_manual_gap else max(sz * 1.25, sz + 4.0)
-            pos_ascent = 0.75 * sz
-            pos_descent = 0.25 * sz
-            top_baseline = optical_center_y + ((n - 1) * line_gap + pos_descent - pos_ascent) / 2.0
+            top_ascent, bot_descent = _effective_ink_bounds(lines[0], lines[-1], sz, sz, p_metrics, p_metrics, text_case)
+            top_baseline = optical_center_y + ((n - 1) * line_gap + bot_descent - top_ascent) / 2.0
             for idx, line_txt in enumerate(lines):
                 baseline = top_baseline - idx * line_gap
                 c.drawCentredString(cx, baseline, line_txt)
@@ -1058,14 +1092,21 @@ def _draw_block(c, name, position_lines, content_mode="both",
             if w_p > tw and tw > 0:
                 actual_p_size = actual_p_size * (tw / w_p)
 
-    name_ascent = 0.75 * font_sz
-    name_descent = 0.25 * font_sz
-    pos_descent = 0.25 * actual_p_size
+    if not is_manual_gap:
+        gap = round((n_metrics[2] * font_sz + p_metrics[1] * actual_p_size + (font_sz + actual_p_size) * 0.2354), 1)
+
+    top_line = safe_name or (safe_lines[0] if num_pos_lines > 0 else "")
+    bot_line = safe_lines[-1] if num_pos_lines > 0 else safe_name
+    top_sz = font_sz if safe_name else actual_p_size
+    bot_sz = actual_p_size if num_pos_lines > 0 else font_sz
+    top_m = n_metrics if safe_name else p_metrics
+    bot_m = p_metrics if num_pos_lines > 0 else n_metrics
+    top_ascent, bot_descent = _effective_ink_bounds(top_line, bot_line, top_sz, bot_sz, top_m, bot_m, text_case)
 
     if num_pos_lines > 0:
-        dynamic_name_baseline_y = optical_center_y + (gap + ((num_pos_lines - 1) * POSITION_LINE_GAP) + pos_descent - name_ascent) / 2.0
+        dynamic_name_baseline_y = optical_center_y + (gap + ((num_pos_lines - 1) * POSITION_LINE_GAP) + bot_descent - top_ascent) / 2.0
     else:
-        dynamic_name_baseline_y = optical_center_y - (name_ascent - name_descent) / 2.0
+        dynamic_name_baseline_y = optical_center_y + (bot_descent - top_ascent) / 2.0
 
     if safe_name:
         c.setFont(n_font, font_sz)
@@ -1155,6 +1196,7 @@ def build_pdf(name, position, output_path, sides="2", content_mode="both",
         "max_text_width": MAX_TEXT_WIDTH * scale_ratio,
         "clean_titles_flag": clean_titles_flag,
         "horizontal_offset": float(kwargs.get("horizontal_offset", horizontal_offset) or 0.0) * scale_ratio,
+        "page_height": page_h,
     }
 
     # Normal orientation (bottom half, right-side-up)
@@ -1204,6 +1246,7 @@ def build_pdf_multipage(rows, output_path, sides="2", content_mode="both",
         "max_text_width": MAX_TEXT_WIDTH * scale_ratio,
         "clean_titles_flag": kwargs.get("clean_titles_flag", False),
         "horizontal_offset": float(kwargs.get("horizontal_offset", 0.0) or 0.0) * scale_ratio,
+        "page_height": page_h,
     }
 
     for row in rows:
