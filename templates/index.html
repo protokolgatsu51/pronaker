@@ -4391,7 +4391,7 @@
 
           <!-- Tab 2: Bulk Input (Banyak Sekaligus) -->
           <div id="tabBatchContent" style="display: none;">
-            <form action="{{ url_for('generate_batch') }}" method="post" enctype="multipart/form-data">
+            <form id="batch-form" action="{{ url_for('generate_batch') }}" method="post" enctype="multipart/form-data">
               <input type="hidden" name="input_source" id="inputSourceHiddenBatch" value="tamu">
               <input type="hidden" name="content_mode" class="sync-mode-val" value="both">
               <input type="hidden" name="sides" class="sync-sides-val" value="2">
@@ -4951,7 +4951,7 @@
   </section>
 
   <!-- Scripts -->
-  <script src="{{ url_for('static', filename='nametag.js') }}?v=20261124b"></script>
+  <script src="{{ url_for('static', filename='nametag.js') }}?v=20261210"></script>
   <script src="{{ url_for('static', filename='dropdown.js') }}?v=20261124a"></script>
   <script>
     let currentTab = "single";
@@ -7001,9 +7001,9 @@
         }
       });
 
-      // Deduplicate rows across all bulk inputs
+      // Deduplicate rows across all bulk inputs (only Kemnaker removes duplicate positions; Tamu preserves all entries)
       if (typeof deduplicateBulkRows === "function") {
-        return deduplicateBulkRows(rows, currentContentMode, "kemnaker");
+        return deduplicateBulkRows(rows, currentContentMode, currentGlobalSource || "tamu");
       }
       return rows;
     }
@@ -8831,7 +8831,7 @@
         </head>
         <body>
           ${cardsHtml}
-          <script src="/static/nametag.js?v=20261124b"><\/script>
+          <script src="/static/nametag.js?v=20261210"><\/script>
           <script>
             async function doPrint() {
               if (window.setNameFontFamily) window.setNameFontFamily('${currentFontNameFamily}');
@@ -8891,6 +8891,90 @@
       printIframe.contentDocument.close();
     }
     window.printCurrentCards = printCurrentCards;
+
+    // Reliable Fetch + Binary PDF Verification Downloader for Single & Batch forms
+    function _extractDownloadFilename(disposition, fallbackName) {
+      if (!disposition) return fallbackName;
+      const utf8Match = disposition.match(/filename\*=UTF-8''([^;\n]+)/i);
+      if (utf8Match && utf8Match[1]) {
+        try { return decodeURIComponent(utf8Match[1].trim()); } catch (_) {}
+      }
+      const basicMatch = disposition.match(/filename="?([^";\n]+)"?/i);
+      if (basicMatch && basicMatch[1]) return basicMatch[1].trim();
+      return fallbackName;
+    }
+
+    function _bindPdfDownloadForm(formEl, submitBtnEl, fallbackFilename) {
+      if (!formEl || formEl._pdfDownloadBound) return;
+      formEl._pdfDownloadBound = true;
+      formEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (typeof syncHiddenInputs === "function") syncHiddenInputs();
+        if (submitBtnEl && submitBtnEl.disabled) return;
+        const origHtml = submitBtnEl ? submitBtnEl.innerHTML : "";
+        if (submitBtnEl) {
+          submitBtnEl.disabled = true;
+          submitBtnEl.innerHTML = "<span>Membuat PDF...</span>";
+        }
+        try {
+          const resp = await fetch(formEl.action, {
+            method: "POST",
+            body: new FormData(formEl),
+            cache: "no-store",
+          });
+          const buf = await resp.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          const isPdf = resp.ok && bytes.length >= 4 &&
+            bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+          if (!isPdf) {
+            throw new Error("Respon server bukan file PDF yang valid.");
+          }
+          const filename = _extractDownloadFilename(
+            resp.headers.get("Content-Disposition"),
+            fallbackFilename
+          );
+          const blob = new Blob([bytes], { type: "application/pdf" });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = filename;
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(blobUrl);
+          }, 1500);
+        } catch (err) {
+          console.error("Download PDF failed:", err);
+          if (typeof showComingSoonToast === "function") {
+            const toast = document.getElementById("pronakerToast");
+            const text = document.getElementById("pronakerToastText");
+            if (toast && text) {
+              text.textContent = "Gagal membuat PDF. Periksa kembali isian data Anda.";
+              toast.classList.add("show");
+              setTimeout(() => toast.classList.remove("show"), 3200);
+            }
+          }
+        } finally {
+          if (submitBtnEl) {
+            submitBtnEl.disabled = false;
+            submitBtnEl.innerHTML = origHtml;
+          }
+        }
+      });
+    }
+
+    _bindPdfDownloadForm(
+      document.getElementById("single-form"),
+      document.getElementById("btnGenerateSingle"),
+      "nametable.pdf"
+    );
+    _bindPdfDownloadForm(
+      document.getElementById("batch-form"),
+      document.getElementById("btnGenerateBatch"),
+      "nametags_bulk.pdf"
+    );
 
     // Font loading check on page init
     Promise.all([

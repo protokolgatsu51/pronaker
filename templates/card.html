@@ -48,6 +48,7 @@
   }
 
   @page {
+    size: {{ page_w_pt or 841.89 }}pt {{ page_h_pt or 372.72 }}pt;
     margin: 0;
   }
 
@@ -130,7 +131,7 @@
   }
   </script>
 
-  <script src="{{ asset_prefix }}nametag.js?v=20261124b"></script>
+  <script src="{{ asset_prefix }}nametag.js?v=20261210"></script>
   <script>
     const CONFIG = JSON.parse(document.getElementById("card-config").textContent);
     const NAME = CONFIG.name;

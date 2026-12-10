@@ -123,7 +123,9 @@ def apply_text_case(text, text_case="uppercase"):
 
 LEADING_LIST_PREFIX_PATTERN = re.compile(
     r'^\s*(?:'
+    r'\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}[\.:]\d{2}(?::\d{2})?(?:\s*[APap][Mm])?\]\s*[^:\n]{1,50}:\s*|'
     r'\(?\d+[\.\)\:\-\]]*|'
+    r'\[?\d+\]|'
     r'[-*•·–—>→+~▪▫◦■/\\|]+'
     r')\s*',
     re.UNICODE
@@ -142,7 +144,7 @@ FRONT_TITLES_PATTERN = re.compile(
     r'T\.?\s*G\.?\s*K\.?\s*H\.?|T\.?\s*G\.?\s*H\.?|TGKH\.?|TGH\.?|Tgk\.?|'
     r'Hjh\.?|Hj\.?|H\.|(?:\bH\b\.?)|Haji|Hajjah|Hajah|'
     r'Ust(?:adz(?:ah)?)?\.?|Habib|Sayyid|Syarifah|Pdt\.?|Romo|Mgr\.?|'
-    r'Bpk\.?|Bapak|Ibu|Sdri?\.?|Saudara|Saudari|'
+    r'Pak\.?|Bpk\.?|Bapak|Ibu|Bu\.?|Sdri?\.?|Saudara|Saudari|Ny\.?|Tn\.?|'
     r'Plt\.?|Plh\.?|Pj\.?|Pjs\.?|Yth\.?|'
     r'(?:Jenderal(?:\s+Besar)?|Let(?:nan)?\s+Jenderal|Letjen|May(?:or)?\s+Jenderal|Mayjen|Brig(?:adir)?\s+Jenderal|Brigjen|'
     r'Laksamana(?:\s+(?:Madya|Muda|Pertama))?|Laksdya|Laksda|Laksma|'
@@ -156,7 +158,7 @@ FRONT_TITLES_PATTERN = re.compile(
     r'Pol\.(?:\s+(?:\(\s*Purn\.?\s*\)|Purn\.?))?|'
     r'\(\s*Purn\.?\s*\)|Purn\.|'
     r'(?:Mar|Inf|Kav|Arm|Arh|Czi|Chb|Cpl|Ckm|Chk|Cpm|Cku|Cba|Sus|Tek|Kal|Adm|Kes|Pas|Lek|Pnb|Nav)\.'
-    r')(?:[\.\s\:\-\/–—]+|$)',
+    r')(?:[,\.\s\:\-\/–—]+|$)',
     re.IGNORECASE
 )
 
@@ -388,6 +390,8 @@ def clean_position_text(pos):
     for line in lines:
         s = sanitize_text(line, preserve_newlines=False)
         s = re.sub(r'^[\s\-–—>·•\:\=\|\/]+', '', s).strip()
+        s = re.sub(r'^(?:Jabatan|Posisi|Sebagai)\s*:\s*', '', s, flags=re.IGNORECASE).strip()
+        s = re.sub(r'^(?:Pak\.?|Bpk\.?|Bapak)\s+', '', s, flags=re.IGNORECASE).strip()
         prev = None
         while prev != s:
             prev = s
@@ -407,6 +411,23 @@ def split_name_and_position(line):
     if not line:
         return "", ""
     line = str(line).strip()
+    if not line:
+        return "", ""
+
+    # Pre-clean WhatsApp timestamps / formatting & weird Unicode dashes
+    line = re.sub(
+        r'^\s*\[(?:\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}[\.:]\d{2}(?::\d{2})?|\d{1,2}[\.:]\d{2}(?::\d{2})?(?:\s*[APap][Mm])?,?\s*\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?)(?:\s*[APap][Mm])?\]\s*[^:\n]{1,50}:\s*',
+        '', line
+    )
+    line = re.sub(r'[\u2010\u2011\u2012\u2212]', '-', line)
+    line = re.sub(r'^[*_~`]+|[*_~`]+$', '', line).strip()
+    if '\t' not in line:
+        prev_l = None
+        while prev_l != line:
+            prev_l = line
+            line = LEADING_LIST_PREFIX_PATTERN.sub('', line).strip()
+        line = re.sub(r'[*_~`]+', ' ', line)
+        line = re.sub(r'\s+', ' ', line).strip()
     if not line:
         return "", ""
 
@@ -1058,17 +1079,64 @@ def _draw_block(c, name, position_lines, content_mode="both",
             baseline -= POSITION_LINE_GAP
 
 
+_DEFAULT_BG_READER = None
+
+
+def _get_rgb_bg_reader(custom_bg_data=""):
+    """Returns a flattened DeviceRGB ImageReader (no alpha/SMask) so every ReportLab PDF is strict PDF-1.4 printable."""
+    global _DEFAULT_BG_READER
+    import io
+    import base64
+    from PIL import Image
+
+    if not custom_bg_data and _DEFAULT_BG_READER is not None:
+        return _DEFAULT_BG_READER
+
+    im = None
+    if custom_bg_data and "," in str(custom_bg_data):
+        try:
+            b64_part = str(custom_bg_data).split(",", 1)[1]
+            im = Image.open(io.BytesIO(base64.b64decode(b64_part)))
+        except Exception:
+            im = None
+    if im is None:
+        im = Image.open(BG_IMAGE)
+
+    # Composite any transparency onto solid white RGB so ReportLab never emits /SMask
+    if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+        rgba = im.convert("RGBA")
+        rgb = Image.new("RGB", rgba.size, (255, 255, 255))
+        rgb.paste(rgba, mask=rgba.split()[3])
+    else:
+        rgb = im.convert("RGB")
+
+    # Keep crisp 300-DPI print resolution without multi-MB spooler bloat
+    max_w = 2480
+    if rgb.width > max_w:
+        new_h = max(1, int(round(rgb.height * (max_w / float(rgb.width)))))
+        rgb = rgb.resize((max_w, new_h), Image.Resampling.LANCZOS)
+
+    buf = io.BytesIO()
+    rgb.save(buf, format="JPEG", quality=92, optimize=True)
+    buf.seek(0)
+    reader = ImageReader(buf)
+    if not custom_bg_data:
+        _DEFAULT_BG_READER = reader
+    return reader
+
+
 def build_pdf(name, position, output_path, sides="2", content_mode="both",
               name_font=None, pos_font=None, name_size=None, pos_size=None,
               spacing_gap=None, text_case="uppercase", paper_size="a4",
               custom_bg_data="", clean_titles_flag=False, horizontal_offset=0.0, **kwargs):
-    """Renders one name-table PDF (one page, one card) to output_path."""
+    """Renders one name-table PDF (one page, one card) to output_path or BytesIO."""
     page_w, page_h = PAGE_SIZES.get(str(paper_size).lower(), (PAGE_W, PAGE_H))
-    c = canvas.Canvas(output_path, pagesize=(page_w, page_h))
+    c = canvas.Canvas(output_path, pagesize=(page_w, page_h), pdfVersion=(1, 4))
+    c.setTitle("Name Table - Kemnaker RI")
 
-    bg = ImageReader(BG_IMAGE)
+    bg = _get_rgb_bg_reader(custom_bg_data)
     c.drawImage(bg, 0, 0, width=page_w, height=page_h,
-                preserveAspectRatio=False, mask="auto")
+                preserveAspectRatio=False, mask=None)
 
     position_lines = [position] if content_mode == "position_only" else wrap_position(position)
 
@@ -1117,8 +1185,9 @@ def build_pdf_multipage(rows, output_path, sides="2", content_mode="both",
         if out_dir:
             os.makedirs(out_dir, exist_ok=True)
     page_w, page_h = PAGE_SIZES.get(str(paper_size).lower(), (PAGE_W, PAGE_H))
-    c = canvas.Canvas(output_path, pagesize=(page_w, page_h))
-    bg = ImageReader(BG_IMAGE)
+    c = canvas.Canvas(output_path, pagesize=(page_w, page_h), pdfVersion=(1, 4))
+    c.setTitle("Name Table Bulk - Kemnaker RI")
+    bg = _get_rgb_bg_reader(custom_bg_data)
 
     scale_ratio = page_w / PAGE_W
     draw_kwargs = {
@@ -1144,7 +1213,7 @@ def build_pdf_multipage(rows, output_path, sides="2", content_mode="both",
         else:
             name, position = row[0], row[1]
         c.drawImage(bg, 0, 0, width=page_w, height=page_h,
-                    preserveAspectRatio=False, mask="auto")
+                    preserveAspectRatio=False, mask=None)
         position_lines = [position] if content_mode == "position_only" else wrap_position(position)
         # Normal orientation (bottom half, right-side-up)
         c.saveState()

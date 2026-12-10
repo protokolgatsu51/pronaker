@@ -272,16 +272,32 @@ def generate_single():
             return redirect(url_for("index"))
 
     slug_base = name or position or "nametag"
-    out_path = os.path.join(OUTPUT_DIR, f"{slugify(slug_base)}.pdf")
-    build_pdf(
-        name, position, out_path,
-        content_mode=content_mode,
-        clean_titles_flag=(input_source == "kemnaker"),
-        **opts
-    )
+    filename = f"{slugify(slug_base)}.pdf"
+    with tempfile.NamedTemporaryFile(suffix=".pdf", dir=OUTPUT_DIR, delete=False) as tf:
+        tmp_out = tf.name
+    try:
+        build_pdf(
+            name, position, tmp_out,
+            content_mode=content_mode,
+            clean_titles_flag=(input_source == "kemnaker"),
+            **opts
+        )
+        with open(tmp_out, "rb") as f:
+            pdf_bytes = f.read()
+    finally:
+        try:
+            os.remove(tmp_out)
+        except OSError:
+            pass
 
-    return send_file(out_path, as_attachment=True,
-                      download_name=f"{slugify(slug_base)}.pdf")
+    resp = send_file(
+        io.BytesIO(pdf_bytes),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=filename,
+    )
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
 
 
 @app.route("/batch", methods=["POST"])
@@ -336,6 +352,8 @@ def generate_batch():
                 if name_raw.lower() in ("name", "nama", "nama lengkap", "nama pegawai", "nama pejabat") and pos_raw.lower() in ("position", "jabatan", "posisi", ""):
                     continue
 
+                if input_source == "kemnaker":
+                    pos_raw = kemnaker_data.expand_kemnaker_position(pos_raw)
                 fmt_name = strip_trailing_punctuation(format_bulk_name(name_raw, max_len=24, font=n_font, font_size=n_size))
                 pos_clean = strip_trailing_punctuation(clean_position_text(pos_raw)[:128])
                 if fmt_name:
@@ -410,22 +428,37 @@ def generate_batch():
                         if fmt_name:
                             rows.append({"name": fmt_name, "position": pos_clean})
 
-    # Deduplicate rows across all bulk inputs
-    rows = deduplicate_bulk_rows(rows, content_mode=content_mode, source="kemnaker")
+    # Deduplicate rows only for Kemnaker; Tamu bulk preserves all entries (including shared positions)
+    rows = deduplicate_bulk_rows(rows, content_mode=content_mode, source=input_source)
 
     if not rows:
         flash("Tidak ada data yang valid.")
         return redirect(url_for("index"))
 
-    out_path = os.path.join(OUTPUT_DIR, "nametags_bulk.pdf")
-    build_pdf_multipage(
-        rows, out_path,
-        content_mode=content_mode,
-        **opts
-    )
+    with tempfile.NamedTemporaryFile(suffix=".pdf", dir=OUTPUT_DIR, delete=False) as tf:
+        tmp_out = tf.name
+    try:
+        build_pdf_multipage(
+            rows, tmp_out,
+            content_mode=content_mode,
+            **opts
+        )
+        with open(tmp_out, "rb") as f:
+            pdf_bytes = f.read()
+    finally:
+        try:
+            os.remove(tmp_out)
+        except OSError:
+            pass
 
-    return send_file(out_path, as_attachment=True,
-                      download_name="nametags_bulk.pdf", mimetype="application/pdf")
+    resp = send_file(
+        io.BytesIO(pdf_bytes),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="nametags_bulk.pdf",
+    )
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
 
 
 if __name__ == "__main__":

@@ -1,4 +1,93 @@
 {
+  "binapenta-pkk": {
+    "unit_name": "Binapenta & PKK",
+    "slug": "binapenta-pkk",
+    "order": 5,
+    "leader": {
+      "name": "Prof. Dr. Sugeng Heri Suseno S.Pi., M.Si.",
+      "position": "Direktur Jenderal Pembinaan Penempatan Tenaga Kerja dan Perluasan Kesempatan Kerja",
+      "photo": "https://portal.kemnaker.go.id/storage/attachments/574/8b7/b2a/Wt7QoRGESMDFhE4CkU97TWK6MRtc4ipLn9GWoXCd.jpg"
+    },
+    "staff": [
+      {
+        "name": "Iwan Darmawan",
+        "position": "Sekretaris Direktorat Jenderal Pembinaan Penempatan Tenaga Kerja dan Perluasan Kesempatan Kerja",
+        "photo": ""
+      },
+      {
+        "name": "Isnarti Hasan, S.E., M.Si.",
+        "position": "Direktur Penempatan Tenaga Kerja",
+        "photo": ""
+      },
+      {
+        "name": "Indah Kurnia Lestari, S.Psi., M.B.A., M.M.",
+        "position": "Direktur Penempatan Tenaga Kerja Khusus",
+        "photo": ""
+      },
+      {
+        "name": "Nuryanti, S.E., M.E.",
+        "position": "Direktur Perluasan Kesempatan Kerja",
+        "photo": ""
+      },
+      {
+        "name": "Rendra Setiawan, S.S.",
+        "position": "Direktur Pengendalian Penggunaan Tenaga Kerja Asing",
+        "photo": ""
+      },
+      {
+        "name": "Soman Wisnu Darma, S.Si., M.T.",
+        "position": "Direktur Pembinaan Pengantar Kerja",
+        "photo": ""
+      },
+      {
+        "name": "Aris Budiyanto",
+        "position": "Kepala Balai Besar Perluasan Kesempatan Kerja Bandung Barat",
+        "photo": ""
+      }
+    ]
+  },
+  "phi-jsk": {
+    "unit_name": "PHI - JSK",
+    "slug": "phi-jsk",
+    "order": 6,
+    "leader": {
+      "name": "Dra. Indah Anggoro Putri, M. Bus.",
+      "position": "Direktur Jenderal Pembinaan Hubungan Industrial dan Jaminan Sosial Tenaga Kerja",
+      "photo": "https://portal.kemnaker.go.id/storage/attachments/5d4/2ef/a6f/0JAcLrzgnixJe7xNSWdozCaREWCYZUZfHL1dKRkJ.jpg"
+    },
+    "staff": [
+      {
+        "name": "Agatha Widianawati, S.H., M.H.",
+        "position": "Sekretaris Direktorat Jenderal Pembinaan Hubungan Industrial dan Jaminan Sosial Tenaga Kerja",
+        "photo": ""
+      },
+      {
+        "name": "Sahib Khan, S.STP., M.P.A.",
+        "position": "Direktur Pembinaan Mediator Hubungan Industrial",
+        "photo": ""
+      },
+      {
+        "name": "Decky Haedar Ulum, S.E., M.Kes",
+        "position": "Direktur Kelembagaan dan Pencegahan Perselisihan Hubungan Industrial",
+        "photo": ""
+      },
+      {
+        "name": "Arnando Jujur Pardamean  Siregar, S.H., M.H.",
+        "position": "Direktur Penyelesaian Perselisihan Hubungan Industrial",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/5d6/4d7/fa8/mY4Av749eV15cL9QlUjznOm6k6ERSM4hIwJBLsu5.jpg"
+      },
+      {
+        "name": "Dhatun Kuswandari, S.H., M.H.",
+        "position": "Direktur Hubungan Kerja dan Pengupahan",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/317/61c/04d/Ubof0UqDB1mA9b0nks4Fy16GJMHcbb0tg6u5lsRZ.jpg"
+      },
+      {
+        "name": "Imelda Savitri, S.E., M.M.",
+        "position": "Direktur Jaminan Sosial Tenaga Kerja dan Fasilitasi Kesejahteraan Pekerja",
+        "photo": ""
+      }
+    ]
+  },
   "inspektorat-jendral": {
     "unit_name": "Inspektorat Jenderal",
     "slug": "inspektorat-jendral",
@@ -36,142 +125,6 @@
       }
     ]
   },
-  "sekretariat-jendral": {
-    "unit_name": "Sekretariat Jenderal",
-    "slug": "sekretariat-jendral",
-    "order": 1,
-    "leader": {
-      "name": "Dr. Cris Kuntadi, S.E., M.M.",
-      "position": "Sekretaris Jenderal",
-      "photo": ""
-    },
-    "staff": [
-      {
-        "name": "Prof. Dede Rahmat Hidayat, M.Psi., Ph.D",
-        "position": "Direktur Politeknik Ketenagakerjaan",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/6e5/1a5/8e1/2fVlyXwJhroXdmm4DIjZwYoIuTLtLFDHMUdQEUDm.jpeg"
-      },
-      {
-        "name": "Siti Kustiati, S.E., M.Si.",
-        "position": "Kepala Biro Perencanaan",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/f81/b39/8e3/G5GzOmbhA6pfIL8FxzUcWBZR9LkqirC5qtGT0mSg.jpeg"
-      },
-      {
-        "name": "Dian Kreshnadjati, S.E, M.M.",
-        "position": "Kepala Biro Organisasi dan Sumber Daya Manusia Aparatur",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/987/a32/372/VUt38eJS5nx4NXGbmQoflIFWrppiYFGT3Iw1I8JN.jpg"
-      },
-      {
-        "name": "Irma Puspita, S.IP., M.Si.",
-        "position": "Kepala Biro Keuangan dan Barang Milik Negara",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/e0f/7ea/965/yw4og9rnWoOPns5CBjODtJzIlsm4ylMVIGb8T8Dp.jpg"
-      },
-      {
-        "name": "Muhammad Arif Hidayat, M.Eng, M.P.P.",
-        "position": "Kepala Biro Kerjasama",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/839/6c4/793/aCf6w2EwEmmQDyF8OOlis0cGuxe2zZ0ML6KbVlj0.jpg"
-      },
-      {
-        "name": "Dr. Narsih, S.Pd., M.M.",
-        "position": "Kepala Pusat Pengembangan Sumber Daya Manusia Ketenagakerjaan",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/2cb/103/fbb/PgQaOvXw4zvLximNyfAFsBNeek4kZyUAEVJOR3au.jpg"
-      },
-      {
-        "name": "Faried Abdurrahman Nur Yuliono, S.STP., M.M.",
-        "position": "Kepala Biro Hubungan Masyarakat",
-        "photo": ""
-      },
-      {
-        "name": "R. Nurhidajat, S.E., M.Ec.Dev.",
-        "position": "Kepala Pusat Pasar Kerja",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/2f6/d65/bbe/ZICT4DgXbsuO3s6ZMJM6c70YrQEfc2Scta1dbwbV.jpg"
-      },
-      {
-        "name": "Reni Mursidayanti, S.H., M.H.",
-        "position": "Kepala Biro Hukum",
-        "photo": ""
-      },
-      {
-        "name": "Tuti Haryanti, S.T., M.Si.",
-        "position": "Kepala Biro Umum",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/620/36c/c56/8hkqe9MlCFgwfa04VFdBLzgFFSLxZk38lYPtLgOb.jpg"
-      }
-    ]
-  },
-  "phi-jsk": {
-    "unit_name": "PHI - JSK",
-    "slug": "phi-jsk",
-    "order": 6,
-    "leader": {
-      "name": "Dra. Indah Anggoro Putri, M. Bus.",
-      "position": "Direktur Jenderal Pembinaan Hubungan Industrial dan Jaminan Sosial Tenaga Kerja",
-      "photo": "https://portal.kemnaker.go.id/storage/attachments/5d4/2ef/a6f/0JAcLrzgnixJe7xNSWdozCaREWCYZUZfHL1dKRkJ.jpg"
-    },
-    "staff": [
-      {
-        "name": "Agatha Widianawati, S.H., M.H.",
-        "position": "Sekretaris Direktorat Jenderal Pembinaan Hubungan Industrial dan Jaminan Sosial Tenaga Kerja",
-        "photo": ""
-      },
-      {
-        "name": "Decky Haedar Ulum, S.E., M.Kes",
-        "position": "Direktur Kelembagaan dan Pencegahan Perselisihan Hubungan Industrial",
-        "photo": ""
-      },
-      {
-        "name": "Arnando Jujur Pardamean  Siregar, S.H., M.H.",
-        "position": "Direktur Penyelesaian Perselisihan Hubungan Industrial",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/5d6/4d7/fa8/mY4Av749eV15cL9QlUjznOm6k6ERSM4hIwJBLsu5.jpg"
-      },
-      {
-        "name": "Dhatun Kuswandari, S.H., M.H.",
-        "position": "Direktur Hubungan Kerja dan Pengupahan",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/317/61c/04d/Ubof0UqDB1mA9b0nks4Fy16GJMHcbb0tg6u5lsRZ.jpg"
-      }
-    ]
-  },
-  "binapenta-pkk": {
-    "unit_name": "Binapenta & PKK",
-    "slug": "binapenta-pkk",
-    "order": 5,
-    "leader": {
-      "name": "Prof. Dr. Sugeng Heri Suseno S.Pi., M.Si.",
-      "position": "Direktur Jenderal Pembinaan Penempatan Tenaga Kerja dan Perluasan Kesempatan Kerja",
-      "photo": "https://portal.kemnaker.go.id/storage/attachments/574/8b7/b2a/Wt7QoRGESMDFhE4CkU97TWK6MRtc4ipLn9GWoXCd.jpg"
-    },
-    "staff": [
-      {
-        "name": "Iwan Darmawan",
-        "position": "Sekretaris Direktorat Jenderal Pembinaan Penempatan Tenaga Kerja dan Perluasan Kesempatan Kerja",
-        "photo": ""
-      },
-      {
-        "name": "Isnarti Hasan, S.E., M.Si.",
-        "position": "Direktur Penempatan Tenaga Kerja",
-        "photo": ""
-      },
-      {
-        "name": "Nuryanti, S.E., M.E.",
-        "position": "Direktur Perluasan Kesempatan Kerja",
-        "photo": ""
-      },
-      {
-        "name": "Rendra Setiawan, S.S.",
-        "position": "Direktur Pengendalian Penggunaan Tenaga Kerja Asing",
-        "photo": ""
-      },
-      {
-        "name": "Soman Wisnu Darma, S.Si., M.T.",
-        "position": "Direktur Pembinaan Pengantar Kerja",
-        "photo": ""
-      },
-      {
-        "name": "Aris Budiyanto",
-        "position": "Kepala Balai Besar Perluasan Kesempatan Kerja Bandung Barat",
-        "photo": ""
-      }
-    ]
-  },
   "binwasnaker-k3": {
     "unit_name": "Binwasnaker & K3",
     "slug": "binwasnaker-k3",
@@ -183,7 +136,7 @@
     },
     "staff": [
       {
-        "name": "Drs. Muhamad Idham, M.K.K.K.",
+        "name": "Asep Noor Hasan, S.Si., M.M.",
         "position": "Direktur Pembinaan Pengawas Ketenagakerjaan dan Penguji Keselamatan dan Kesehatan Kerja",
         "photo": ""
       },
@@ -195,6 +148,11 @@
       {
         "name": "dr. Muzakir, M.K.M",
         "position": "Direktur Kelembagaan Keselamatan dan Kesehatan Kerja",
+        "photo": ""
+      },
+      {
+        "name": "Dyah Hartanti Purwitasari, S.H., M.Hum.",
+        "position": "Direktur Pemeriksaan Norma Ketenagakerjaan",
         "photo": ""
       },
       {
@@ -261,6 +219,115 @@
       }
     ]
   },
+  "sekretariat-jendral": {
+    "unit_name": "Sekretariat Jenderal",
+    "slug": "sekretariat-jendral",
+    "order": 1,
+    "leader": {
+      "name": "Dr. Cris Kuntadi, S.E., M.M.",
+      "position": "Sekretaris Jenderal",
+      "photo": ""
+    },
+    "staff": [
+      {
+        "name": "Prof. Dede Rahmat Hidayat, M.Psi., Ph.D",
+        "position": "Direktur Politeknik Ketenagakerjaan",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/6e5/1a5/8e1/2fVlyXwJhroXdmm4DIjZwYoIuTLtLFDHMUdQEUDm.jpeg"
+      },
+      {
+        "name": "Siti Kustiati, S.E., M.Si.",
+        "position": "Kepala Biro Perencanaan",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/f81/b39/8e3/G5GzOmbhA6pfIL8FxzUcWBZR9LkqirC5qtGT0mSg.jpeg"
+      },
+      {
+        "name": "Dian Kreshnadjati, S.E, M.M.",
+        "position": "Kepala Biro Organisasi dan Sumber Daya Manusia Aparatur",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/987/a32/372/VUt38eJS5nx4NXGbmQoflIFWrppiYFGT3Iw1I8JN.jpg"
+      },
+      {
+        "name": "Irma Puspita, S.IP., M.Si.",
+        "position": "Kepala Biro Keuangan dan Barang Milik Negara",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/e0f/7ea/965/yw4og9rnWoOPns5CBjODtJzIlsm4ylMVIGb8T8Dp.jpg"
+      },
+      {
+        "name": "Muhammad Arif Hidayat, M.Eng, M.P.P.",
+        "position": "Kepala Biro Kerjasama",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/839/6c4/793/aCf6w2EwEmmQDyF8OOlis0cGuxe2zZ0ML6KbVlj0.jpg"
+      },
+      {
+        "name": "Dr. Narsih, S.Pd., M.M.",
+        "position": "Kepala Pusat Pengembangan Sumber Daya Manusia Ketenagakerjaan",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/2cb/103/fbb/PgQaOvXw4zvLximNyfAFsBNeek4kZyUAEVJOR3au.jpg"
+      },
+      {
+        "name": "Faried Abdurrahman Nur Yuliono, S.STP., M.M.",
+        "position": "Kepala Biro Hubungan Masyarakat",
+        "photo": ""
+      },
+      {
+        "name": "R. Nurhidajat, S.E., M.Ec.Dev.",
+        "position": "Kepala Pusat Pasar Kerja",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/2f6/d65/bbe/ZICT4DgXbsuO3s6ZMJM6c70YrQEfc2Scta1dbwbV.jpg"
+      },
+      {
+        "name": "Reni Mursidayanti, S.H., M.H.",
+        "position": "Kepala Biro Hukum",
+        "photo": ""
+      },
+      {
+        "name": "Tuti Haryanti, S.T., M.Si.",
+        "position": "Kepala Biro Umum",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/620/36c/c56/8hkqe9MlCFgwfa04VFdBLzgFFSLxZk38lYPtLgOb.jpg"
+      }
+    ]
+  },
+  "binalattas": {
+    "unit_name": "Binalavotas",
+    "slug": "binalattas",
+    "order": 4,
+    "leader": {
+      "name": "Darmawansyah, S.T., M.Si.",
+      "position": "Direktur Jenderal Pembinaan Pelatihan Vokasi Dan Produktivitas",
+      "photo": "https://portal.kemnaker.go.id/storage/attachments/eae/794/49f/l4FHk8QczY1mlgmEVxflLpKvDnUKOYdGexySosXH.jpg"
+    },
+    "staff": [
+      {
+        "name": "Memey Meirita Handayani, S.E., M.M.",
+        "position": "Sekretaris Direktorat Jenderal Pembinaan Pelatihan Vokasi dan Produktivitas",
+        "photo": ""
+      },
+      {
+        "name": "Dr. Ir. Abdullah Qiqi Asmara, S.T., M.Si., M.Kom., IPU",
+        "position": "Direktur Standar Kompetensi Kerja dan Program Pelatihan Vokasi",
+        "photo": ""
+      },
+      {
+        "name": "Andri Susila, S.T., M.Si.",
+        "position": "Direktur Kelembagaan dan Pelatihan Vokasi",
+        "photo": ""
+      },
+      {
+        "name": "Dr. Teguh Djatmiko, S.E., Ak.,  M.M.",
+        "position": "Direktur Pembinaan Instruktur dan Tenaga Pelatihan",
+        "photo": "https://portal.kemnaker.go.id/storage/attachments/05a/4e3/58e/VMB3Zr5qlA5x5mmU5YkB9DuM98AOWANhCglOnjGi.jpg"
+      },
+      {
+        "name": "Surya Lukita Warman, B.Eng., M.Sc.",
+        "position": "Direktur Pemagangan",
+        "photo": ""
+      },
+      {
+        "name": "Muhammad Ali, S.S, M.A, Ph.D",
+        "position": "Direktur Peningkatan Produktivitas",
+        "photo": ""
+      },
+      {
+        "name": "Moh. Amir Syarifuddin, S.T., M.M.",
+        "position": "Kepala Sekretariat Badan Nasional Sertifikasi Profesi",
+        "photo": ""
+      }
+    ]
+  },
   "menteri-ketenagakerjaan": {
     "unit_name": "Kementerian Ketenagakerjaan RI",
     "slug": "menteri-ketenagakerjaan",
@@ -324,53 +391,6 @@
       {
         "name": "Dr. Agus Triyono, S.Si., M.Kes.",
         "position": "Staf Ahli Bidang Sosial, Politik dan Kebijakan Publik",
-        "photo": ""
-      }
-    ]
-  },
-  "binalattas": {
-    "unit_name": "Binalavotas",
-    "slug": "binalattas",
-    "order": 4,
-    "leader": {
-      "name": "Darmawansyah, S.T., M.Si.",
-      "position": "Direktur Jenderal Pembinaan Pelatihan Vokasi Dan Produktivitas",
-      "photo": "https://portal.kemnaker.go.id/storage/attachments/eae/794/49f/l4FHk8QczY1mlgmEVxflLpKvDnUKOYdGexySosXH.jpg"
-    },
-    "staff": [
-      {
-        "name": "Memey Meirita Handayani, S.E., M.M.",
-        "position": "Sekretaris Direktorat Jenderal Pembinaan Pelatihan Vokasi dan Produktivitas",
-        "photo": ""
-      },
-      {
-        "name": "Dr. Ir. Abdullah Qiqi Asmara, S.T., M.Si., M.Kom., IPU",
-        "position": "Direktur Standar Kompetensi Kerja dan Program Pelatihan Vokasi",
-        "photo": ""
-      },
-      {
-        "name": "Andri Susila, S.T., M.Si.",
-        "position": "Direktur Kelembagaan dan Pelatihan Vokasi",
-        "photo": ""
-      },
-      {
-        "name": "Dr. Teguh Djatmiko, S.E., Ak.,  M.M.",
-        "position": "Direktur Pembinaan Instruktur dan Tenaga Pelatihan",
-        "photo": "https://portal.kemnaker.go.id/storage/attachments/05a/4e3/58e/VMB3Zr5qlA5x5mmU5YkB9DuM98AOWANhCglOnjGi.jpg"
-      },
-      {
-        "name": "Surya Lukita Warman, B.Eng., M.Sc.",
-        "position": "Direktur Pemagangan",
-        "photo": ""
-      },
-      {
-        "name": "Muhammad Ali, S.S, M.A, Ph.D",
-        "position": "Direktur Peningkatan Produktivitas",
-        "photo": ""
-      },
-      {
-        "name": "Moh. Amir Syarifuddin, S.T., M.M.",
-        "position": "Kepala Sekretariat Badan Nasional Sertifikasi Profesi",
         "photo": ""
       }
     ]
