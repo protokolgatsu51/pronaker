@@ -1484,4 +1484,220 @@ window.DEFAULT_PREVIEW_POSITION = DEFAULT_PREVIEW_POSITION;
 window.getFontMetrics = getFontMetrics;
 window.calculateAutoSpacingGap = calculateAutoSpacingGap;
 
+// =========================================================================
+// Shared Mobile & Tablet Virtual Keyboard Auto-Lift + Smart Scroll (Option 3A)
+// Handles both Android Chrome (interactive-widget=resizes-content) & iOS Safari
+// =========================================================================
+(function initMobileKeyboardSupport() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  const NON_TEXT_INPUT_TYPES = new Set([
+    "range", "checkbox", "radio", "file", "hidden",
+    "button", "submit", "reset", "color", "image"
+  ]);
+
+  let baselineHeight = window.innerHeight || 0;
+  let lastWindowWidth = window.innerWidth || 0;
+  let baselineShrinkTimer = null;
+  let blurDebounceTimer = null;
+  let scrollTimers = [];
+
+  function isTextKeyboardField(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.disabled || el.readOnly) return false;
+    const tag = el.tagName;
+    if (tag === "TEXTAREA") return true;
+    if (tag === "INPUT") {
+      const t = (el.getAttribute("type") || "text").toLowerCase();
+      return !NON_TEXT_INPUT_TYPES.has(t);
+    }
+    return false;
+  }
+
+  function clearScrollTimers() {
+    while (scrollTimers.length) {
+      clearTimeout(scrollTimers.pop());
+    }
+  }
+
+  function getActiveScrollContainer(field) {
+    if (!field) return null;
+    return field.closest(".sheet-content, .np-sheet-content");
+  }
+
+  function getKeepVisibleTarget(field) {
+    if (!field) return field;
+    const unifiedCard = field.closest(".unified-input-card");
+    if (unifiedCard) return unifiedCard;
+    const editItem = field.closest(".name-item.is-editing, .name-item");
+    if (editItem) return editItem;
+    const sheetSection = field.closest(".sheet-section");
+    if (sheetSection) return sheetSection;
+    return field;
+  }
+
+  function scrollFocusedIntoSafeZone(field) {
+    if (!isTextKeyboardField(field) || document.activeElement !== field) return;
+    const vv = window.visualViewport;
+    const vvH = vv ? vv.height : window.innerHeight;
+    const vvTop = vv ? vv.offsetTop : 0;
+
+    const modalScroll = getActiveScrollContainer(field);
+    if (modalScroll) {
+      const containerRect = modalScroll.getBoundingClientRect();
+      const availTop = Math.max(containerRect.top, vvTop + 6);
+      const availBottom = Math.min(containerRect.bottom, vvTop + vvH - 8);
+      const availH = Math.max(60, availBottom - availTop);
+
+      const fieldRect = field.getBoundingClientRect();
+      const wrapTarget = getKeepVisibleTarget(field);
+      const wrapRect = wrapTarget ? wrapTarget.getBoundingClientRect() : fieldRect;
+
+      // Prefer fitting the whole wrapper (e.g. unified card + "+ Tambah" or edit item + save) when possible
+      const targetRect = (wrapRect && wrapRect.height <= availH - 12) ? wrapRect : fieldRect;
+
+      if (targetRect.top < availTop + 8) {
+        const delta = targetRect.top - (availTop + 8);
+        modalScroll.scrollTo({ top: Math.max(0, modalScroll.scrollTop + delta), behavior: "smooth" });
+      } else if (targetRect.bottom > availBottom - 8) {
+        const delta = targetRect.bottom - (availBottom - 8);
+        modalScroll.scrollTo({ top: Math.max(0, modalScroll.scrollTop + delta), behavior: "smooth" });
+      }
+      return;
+    }
+
+    // Main document scroll (non-modal inputs)
+    if (window.innerWidth > 959) return;
+    const navbar = document.querySelector(".navbar");
+    const navBottom = navbar ? navbar.getBoundingClientRect().bottom : 60;
+    const safeTop = Math.max(navBottom + 10, vvTop + 10);
+    const safeBottom = vvTop + vvH - 14;
+    const fieldRect = field.getBoundingClientRect();
+
+    if (fieldRect.bottom > safeBottom) {
+      const desiredTop = safeTop + Math.max(8, Math.floor((safeBottom - safeTop - fieldRect.height) * 0.35));
+      const delta = fieldRect.top - desiredTop;
+      if (Math.abs(delta) > 4) {
+        window.scrollBy({ top: delta, behavior: "smooth" });
+      }
+    } else if (fieldRect.top < safeTop) {
+      const delta = fieldRect.top - (safeTop + 8);
+      window.scrollBy({ top: delta, behavior: "smooth" });
+    }
+  }
+
+  function syncKeyboardMetrics() {
+    const curW = window.innerWidth || 0;
+    const curH = window.innerHeight || 0;
+    const vv = window.visualViewport;
+    const vvH = vv ? vv.height : curH;
+    const vvTop = vv ? vv.offsetTop : 0;
+
+    const activeEl = document.activeElement;
+    const isFieldFocused = isTextKeyboardField(activeEl);
+
+    if (Math.abs(curW - lastWindowWidth) > 30) {
+      lastWindowWidth = curW;
+      if (baselineShrinkTimer) { clearTimeout(baselineShrinkTimer); baselineShrinkTimer = null; }
+      baselineHeight = Math.max(curH, vvH);
+    } else if (curH >= baselineHeight || vvH >= baselineHeight) {
+      if (baselineShrinkTimer) { clearTimeout(baselineShrinkTimer); baselineShrinkTimer = null; }
+      baselineHeight = Math.max(curH, vvH);
+    } else if (!isFieldFocused && !baselineShrinkTimer) {
+      baselineShrinkTimer = setTimeout(() => {
+        baselineShrinkTimer = null;
+        if (!isTextKeyboardField(document.activeElement)) {
+          const nw = window.innerWidth || 0;
+          const nh = window.innerHeight || 0;
+          const nvvH = window.visualViewport ? window.visualViewport.height : nh;
+          lastWindowWidth = nw;
+          baselineHeight = Math.max(nh, nvvH);
+        }
+      }, 350);
+    } else if (isFieldFocused && baselineShrinkTimer) {
+      clearTimeout(baselineShrinkTimer);
+      baselineShrinkTimer = null;
+    }
+
+    const kbShrink = Math.max(0, baselineHeight - vvH);
+    const kbOverlay = Math.max(0, curH - (vvH + vvTop));
+    const kbInset = Math.round(Math.max(kbShrink, kbOverlay));
+    const kbOpen = Boolean(isFieldFocused && kbInset >= 110);
+
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--kb-vv-height", `${Math.round(vvH)}px`);
+    rootStyle.setProperty("--kb-vv-top", `${Math.round(vvTop)}px`);
+    rootStyle.setProperty("--kb-inset", `${kbOpen ? kbInset : 0}px`);
+
+    document.documentElement.classList.toggle("kb-open", kbOpen);
+    document.body.classList.toggle("kb-open", kbOpen);
+
+    document.querySelectorAll(".sheet-backdrop, .np-sheet-backdrop").forEach((bd) => {
+      const activeInBackdrop = Boolean(kbOpen && bd.classList.contains("open") && bd.contains(activeEl));
+      bd.classList.toggle("kb-active", activeInBackdrop);
+    });
+
+    return kbOpen;
+  }
+
+  function scheduleSafeScroll(field) {
+    clearScrollTimers();
+    [50, 210, 380].forEach((delay) => {
+      scrollTimers.push(setTimeout(() => {
+        syncKeyboardMetrics();
+        scrollFocusedIntoSafeZone(field);
+      }, delay));
+    });
+  }
+
+  document.addEventListener("focusin", (e) => {
+    if (blurDebounceTimer) {
+      clearTimeout(blurDebounceTimer);
+      blurDebounceTimer = null;
+    }
+    const target = e.target;
+    if (!isTextKeyboardField(target)) return;
+    syncKeyboardMetrics();
+    scheduleSafeScroll(target);
+  }, true);
+
+  document.addEventListener("focusout", () => {
+    if (blurDebounceTimer) clearTimeout(blurDebounceTimer);
+    blurDebounceTimer = setTimeout(() => {
+      blurDebounceTimer = null;
+      if (!isTextKeyboardField(document.activeElement)) {
+        clearScrollTimers();
+        syncKeyboardMetrics();
+      }
+    }, 130);
+  }, true);
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", () => {
+      const kbOpen = syncKeyboardMetrics();
+      if (kbOpen && isTextKeyboardField(document.activeElement)) {
+        setTimeout(() => scrollFocusedIntoSafeZone(document.activeElement), 40);
+      }
+    });
+    window.visualViewport.addEventListener("scroll", () => {
+      syncKeyboardMetrics();
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    syncKeyboardMetrics();
+  });
+
+  window.refreshMobileKeyboardState = syncKeyboardMetrics;
+  window.scrollFocusedInputIntoSafeZone = scrollFocusedIntoSafeZone;
+  window.dismissActiveKeyboard = function dismissActiveKeyboard() {
+    const active = document.activeElement;
+    if (active && typeof active.blur === "function") {
+      active.blur();
+    }
+    clearScrollTimers();
+    setTimeout(() => syncKeyboardMetrics(), 20);
+  };
+})();
+
 

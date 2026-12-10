@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, interactive-widget=resizes-content">
   <meta name="referrer" content="no-referrer">
   <title>Protokol Tools Kemnaker RI</title>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo_kemnaker.png') }}">
@@ -2296,6 +2296,9 @@
         border-bottom: 1px solid #e2e8f0;
         padding: 8px 12px 10px;
         flex-shrink: 0;
+        max-height: 300px;
+        overflow: hidden;
+        transition: max-height 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
       }
 
       .sheet-preview-header {
@@ -2359,6 +2362,91 @@
         gap: 10px;
         box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
         z-index: 10;
+      }
+
+      /* Keyboard Active Auto-Lift + Option 3A Auto-Collapse Preview in Modal */
+      .sheet-backdrop.open.kb-active {
+        top: var(--kb-vv-top, 0px);
+        height: var(--kb-vv-height, 100dvh);
+        bottom: auto;
+      }
+      .sheet-backdrop.open.kb-active .sheet-drawer {
+        height: calc(var(--kb-vv-height, 100dvh) - 6px);
+        max-height: calc(var(--kb-vv-height, 100dvh) - 6px);
+        border-radius: 18px 18px 0 0;
+      }
+      .sheet-backdrop.open.kb-active .sheet-handle-bar {
+        margin: 6px auto 2px;
+      }
+      .sheet-backdrop.open.kb-active .sheet-header {
+        padding: 8px 14px;
+        gap: 8px;
+      }
+      .sheet-backdrop.open.kb-active .sheet-title {
+        font-size: 13.5px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .sheet-backdrop.open.kb-active .sheet-preview-box {
+        max-height: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        border-bottom-width: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .sheet-backdrop.open.kb-active .sheet-footer {
+        display: none !important;
+      }
+      .sheet-backdrop.open.kb-active .sheet-content {
+        padding: 10px 14px 20px;
+      }
+    }
+
+    .sheet-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-kb-done-sheet {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
+    }
+
+    .sheet-backdrop.open.kb-active .btn-kb-done-sheet {
+      display: inline-flex;
+    }
+
+    @media (min-width: 901px) {
+      .sheet-backdrop.open.kb-active {
+        top: var(--kb-vv-top, 0px);
+        height: var(--kb-vv-height, 100dvh);
+        bottom: auto;
+      }
+      .sheet-backdrop.open.kb-active .sheet-drawer {
+        max-height: calc(var(--kb-vv-height, 100dvh) - 12px);
+      }
+    }
+
+    @media (max-width: 959px) {
+      body.kb-open:not(.modal-open) .hero-section {
+        padding-bottom: calc(var(--kb-inset, 0px) + 28px) !important;
       }
     }
 
@@ -4894,7 +4982,10 @@
               <!-- Sheet Header -->
               <div class="sheet-header">
                 <div class="sheet-title">Pengaturan Format &amp; Desain</div>
-                <button type="button" class="btn-close-sheet" id="btnCloseSheet" onclick="cancelOpt2Sheet()" title="Batal (Kembalikan Pengaturan)">✕</button>
+                <div class="sheet-header-actions">
+                  <button type="button" class="btn-kb-done-sheet" id="btnOpt2KbDone" onclick="dismissActiveKeyboard()" title="Tutup Keyboard &amp; Lihat Preview">▾ Tutup Keyboard</button>
+                  <button type="button" class="btn-close-sheet" id="btnCloseSheet" onclick="cancelOpt2Sheet()" title="Batal (Kembalikan Pengaturan)">✕</button>
+                </div>
               </div>
 
               <!-- Modal Body Layout: Desktop 2 Kolom (Kiri: Preview, Kanan: Pengaturan), Mobile Vertikal -->
@@ -5174,7 +5265,7 @@
   </section>
 
   <!-- Scripts -->
-  <script src="{{ url_for('static', filename='nametag.js') }}?v=20261210c"></script>
+  <script src="{{ url_for('static', filename='nametag.js') }}?v=20261210d"></script>
   <script src="{{ url_for('static', filename='dropdown.js') }}?v=20261124a"></script>
   <script>
     let currentTab = "single";
@@ -6810,9 +6901,10 @@
       resetDrawerDragStyle();
       const backdrop = document.getElementById("opt2SheetBackdrop");
       if (backdrop) {
-        backdrop.classList.remove("open");
+        backdrop.classList.remove("open", "kb-active");
       }
       unlockModalBody();
+      if (typeof refreshMobileKeyboardState === "function") refreshMobileKeyboardState();
       updateSummaryChips();
     }
     window.cancelOpt2Sheet = cancelOpt2Sheet;
@@ -6828,9 +6920,10 @@
       resetDrawerDragStyle();
       const backdrop = document.getElementById("opt2SheetBackdrop");
       if (backdrop) {
-        backdrop.classList.remove("open");
+        backdrop.classList.remove("open", "kb-active");
       }
       unlockModalBody();
+      if (typeof refreshMobileKeyboardState === "function") refreshMobileKeyboardState();
       update();
       if (typeof fitPreview === "function") fitPreview();
     }
@@ -9067,7 +9160,7 @@
         </head>
         <body>
           ${cardsHtml}
-          <script src="/static/nametag.js?v=20261210c"><\/script>
+          <script src="/static/nametag.js?v=20261210d"><\/script>
           <script>
             async function doPrint() {
               if (window.setNameFontFamily) window.setNameFontFamily('${currentFontNameFamily}');

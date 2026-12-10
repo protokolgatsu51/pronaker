@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="referrer" content="no-referrer">
   <title>Protokol Tools Kemnaker RI</title>
   <meta name="description"
@@ -814,6 +814,9 @@
       border-bottom: 1px solid #e2e8f0;
       padding: 8px 14px 10px;
       flex-shrink: 0;
+      max-height: 240px;
+      overflow: hidden;
+      transition: max-height 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
     }
 
     .np-sheet-preview-bar {
@@ -929,6 +932,86 @@
       gap: 10px;
       box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
       z-index: 10;
+    }
+
+    .np-sheet-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .np-btn-kb-done-sheet {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
+    }
+
+    /* Keyboard Active Auto-Lift + Option 3A Auto-Collapse Mini Preview in Modal */
+    .np-sheet-backdrop.open.kb-active {
+      top: var(--kb-vv-top, 0px);
+      height: var(--kb-vv-height, 100dvh);
+      bottom: auto;
+    }
+    .np-sheet-backdrop.open.kb-active .np-sheet-drawer {
+      height: calc(var(--kb-vv-height, 100dvh) - 6px);
+      max-height: calc(var(--kb-vv-height, 100dvh) - 6px);
+      border-radius: 18px 18px 0 0;
+    }
+    .np-sheet-backdrop.open.kb-active .np-sheet-handle-bar {
+      margin: 6px auto 2px;
+    }
+    .np-sheet-backdrop.open.kb-active .np-sheet-header {
+      padding: 8px 14px;
+      gap: 8px;
+    }
+    .np-sheet-backdrop.open.kb-active .np-sheet-title {
+      font-size: 14px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .np-sheet-backdrop.open.kb-active .np-sheet-preview-box {
+      max-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      border-bottom-width: 0 !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .np-sheet-backdrop.open.kb-active .np-sheet-footer {
+      display: none !important;
+    }
+    .np-sheet-backdrop.open.kb-active .np-btn-kb-done-sheet {
+      display: inline-flex;
+    }
+    .np-sheet-backdrop.open.kb-active .np-sheet-content {
+      padding: 10px 14px 20px;
+    }
+    @media (max-width: 767px) {
+      .np-sheet-backdrop.open.kb-active #unifiedInputText.np-unified-textarea.form-textarea {
+        height: 88px !important;
+        min-height: 88px !important;
+        margin-bottom: -16.5px !important;
+      }
+    }
+
+    @media (max-width: 959px) {
+      body.kb-open:not(.np-modal-open) .hero-section {
+        padding-bottom: calc(var(--kb-inset, 0px) + 28px) !important;
+      }
     }
 
     .np-btn-apply-sheet {
@@ -3995,8 +4078,11 @@
           <div class="np-sheet-handle-bar"></div>
           <div class="np-sheet-header">
             <div class="np-sheet-title" id="npSheetTitle">Kelola Daftar Nama</div>
-            <button type="button" class="np-btn-close-sheet" id="npBtnCloseSheet" onclick="closeNotepadListSheet()"
-              title="Tutup">✕</button>
+            <div class="np-sheet-header-actions">
+              <button type="button" class="np-btn-kb-done-sheet" id="btnNpKbDone" onclick="dismissActiveKeyboard()" title="Tutup Keyboard &amp; Lihat Preview">▾ Tutup Keyboard</button>
+              <button type="button" class="np-btn-close-sheet" id="npBtnCloseSheet" onclick="closeNotepadListSheet()"
+                title="Tutup">✕</button>
+            </div>
           </div>
           <div class="np-sheet-preview-box" id="npModalPreviewBox">
             <div class="np-sheet-preview-bar">
@@ -4053,7 +4139,7 @@
   </section>
 
   <!-- Shared Name Table & Notepad Utilities -->
-  <script src="{{ url_for('static', filename='nametag.js') }}?v=20261210c"></script>
+  <script src="{{ url_for('static', filename='nametag.js') }}?v=20261210d"></script>
   <script src="{{ url_for('static', filename='dropdown.js') }}?v=20261124a"></script>
 
   <!-- JavaScript Logic -->
@@ -4769,6 +4855,9 @@
           inp.focus();
           const len = inp.value.length;
           try { inp.setSelectionRange(len, len); } catch (_) { }
+          if (typeof scrollFocusedInputIntoSafeZone === "function") {
+            setTimeout(() => scrollFocusedInputIntoSafeZone(inp), 60);
+          }
         }
       }, 40);
     }
@@ -6881,9 +6970,10 @@
       resetNpDrawerDragStyle();
       const backdrop = document.getElementById("npSheetBackdrop");
       if (backdrop) {
-        backdrop.classList.remove("open");
+        backdrop.classList.remove("open", "kb-active");
       }
       unlockNpModalBody();
+      if (typeof refreshMobileKeyboardState === "function") refreshMobileKeyboardState();
       updateNotepadPreview();
     }
     window.closeNotepadListSheet = closeNotepadListSheet;
