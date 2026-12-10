@@ -737,7 +737,21 @@
       margin-bottom: 36px;
     }
 
+    @media (max-width: 1200px) {
+      .dashboard-grid {
+        grid-template-columns: 405px minmax(0, 1fr);
+        gap: 24px;
+      }
+    }
+
     @media (max-width: 1060px) {
+      .dashboard-grid {
+        grid-template-columns: 375px minmax(0, 1fr);
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 959px) {
       .dashboard-grid {
         grid-template-columns: minmax(0, 1fr);
         max-width: 100%;
@@ -2222,6 +2236,28 @@
       }
     }
 
+    @media (min-width: 901px) and (max-width: 1120px) {
+      .sheet-drawer {
+        width: 92vw;
+        max-width: 960px;
+        max-height: 86vh;
+      }
+      .sheet-preview-box {
+        padding: 18px;
+      }
+    }
+
+    @media (min-width: 640px) and (max-width: 900px) {
+      .sheet-drawer {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .sheet-scale-wrap,
+      .modal-bulk-gallery-bar {
+        max-width: 500px !important;
+      }
+    }
+
     @media (max-width: 900px) {
       .sheet-backdrop {
         align-items: flex-end;
@@ -3019,7 +3055,7 @@
     }
 
     /* 7-Bubble layout adjustments */
-    @media (min-width: 769px) {
+    @media (min-width: 768px) {
       #bubbleContentMode {
         grid-column: span 2;
       }
@@ -3187,10 +3223,200 @@
 
     /* =========================================================================
        Comprehensive Mobile & Tablet Responsive Media Queries
-       Optimized for iPhone (320px - 430px), Android (360px - 412px), & Tablets
+       Optimized for iPad / Tablets (768px - 1200px) & Phones (<= 767px)
        ========================================================================= */
 
-    @media (max-width: 768px) {
+    /* Tablet Landscape & iPad Pro 13 Portrait compact 2-column polish */
+    @media (min-width: 960px) and (max-width: 1120px) {
+      .hero-section {
+        padding: 20px 20px 0;
+      }
+
+      .hero-title {
+        font-size: 29px;
+      }
+
+      .generator-card {
+        padding: 20px;
+      }
+
+      .preview-card-frame {
+        padding: 18px;
+      }
+
+      .output-action-group {
+        gap: 10px;
+      }
+
+      .btn-output-green,
+      .btn-output-print {
+        padding: 11px 12px;
+        font-size: 13px;
+      }
+
+      .bulk-csv-toggle {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+    }
+
+    /* Unified 1-column preview & bulk filmstrip for Tablet Portrait (<= 959px) & Phone */
+    @media (max-width: 959px) {
+      .mobile-preview-slot {
+        display: block !important;
+        width: 100%;
+        margin-bottom: 14px;
+      }
+
+      .desktop-preview-slot {
+        display: none !important;
+      }
+
+      .mobile-preview-slot .preview-card-frame {
+        position: relative;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+
+      .mobile-preview-slot .preview-top-bar {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 25;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: auto;
+        justify-content: flex-end;
+        pointer-events: none;
+        border-bottom: none !important;
+      }
+
+      .mobile-preview-slot .preview-headline,
+      .mobile-preview-slot .bulk-mobile-sheet-header {
+        display: none !important;
+      }
+
+      .mobile-preview-slot .btn-top-settings {
+        pointer-events: auto;
+        padding: 5.5px 11px !important;
+        font-size: 11px !important;
+        gap: 5px !important;
+        background: rgba(0, 51, 102, 0.92) !important;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22) !important;
+      }
+
+      .mobile-preview-slot .btn-top-settings svg {
+        width: 12px !important;
+        height: 12px !important;
+      }
+
+      .mobile-preview-slot .preview-scale-wrap {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.07);
+        background: #ffffff;
+        box-sizing: border-box;
+      }
+
+      .bulk-mobile-gallery-view {
+        display: block !important;
+        width: 100%;
+      }
+
+      .bulk-desktop-list-view,
+      .bulk-stack-header,
+      .bulk-cards-list,
+      .preview-bottom-info,
+      .desktop-single-settings-bar {
+        display: none !important;
+      }
+
+      .bulk-active-sheet-pill {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #15406a;
+      }
+
+      .bulk-active-sheet-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        max-width: 240px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* Dedicated Tablet Portrait tuning (iPad Mini 768, iPad Air 820, iPad Pro 11 834) */
+    @media (min-width: 768px) and (max-width: 959px) {
+      .hero-section {
+        padding: 20px 24px 0;
+      }
+
+      .hero-title {
+        font-size: 26px;
+      }
+
+      .dashboard-grid {
+        max-width: 700px;
+        margin: 8px auto 34px;
+        gap: 18px;
+      }
+
+      .generator-card {
+        padding: 22px 24px;
+      }
+
+      .mobile-preview-slot {
+        max-width: 600px;
+        margin: 0 auto 16px;
+      }
+
+      .bulk-pill-item.ios-thumb-item {
+        width: 82px;
+        height: 38px;
+      }
+
+      .btn-gallery-nav {
+        width: 32px;
+        height: 32px;
+      }
+
+      .form-input,
+      input.form-input,
+      textarea.form-input,
+      select.form-input {
+        font-size: 16px !important;
+      }
+
+      .bulk-textarea {
+        min-height: 190px;
+      }
+
+      .output-action-group {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 767px) {
       /* Navbar */
       .navbar {
         height: 60px;
@@ -4652,7 +4878,7 @@
         </div>
         <script>
           (function() {
-            if (window.innerWidth <= 1060) {
+            if (window.innerWidth <= 959) {
               var f = document.getElementById("previewCardFrame");
               var s = document.getElementById("mobilePreviewSlot");
               if (f && s && f.parentNode !== s) s.appendChild(f);
@@ -6288,7 +6514,7 @@
     const PT_TO_PX = 96 / 72;
 
     function adaptPreviewLayout() {
-      const isMobile = window.innerWidth <= 1060;
+      const isMobile = window.innerWidth <= 959;
       const frame = document.getElementById("previewCardFrame");
       const mobileSlot = document.getElementById("mobilePreviewSlot");
       const desktopSlot = document.getElementById("desktopPreviewSlot");
@@ -6318,7 +6544,7 @@
         cardEl.style.width = cardWidthPx + "px";
         cardEl.style.height = cardHeightPx + "px";
         cardEl.style.transformOrigin = "top left";
-        const useTransformScale = isAppleWebKitEngine || window.innerWidth <= 1060;
+        const useTransformScale = isAppleWebKitEngine || window.innerWidth <= 959;
         if (useTransformScale) {
           cardEl.style.zoom = "";
           cardEl.style.transform = `scale(${scale})`;
@@ -6781,8 +7007,8 @@
       title.style.fontSize = "";
       title.style.whiteSpace = "nowrap";
 
-      if (window.innerWidth > 768) {
-        return; // Desktop uses CSS standard 34px
+      if (window.innerWidth > 767) {
+        return; // Tablet (>= 768px) & Desktop handle hero-title via CSS
       }
 
       const containerWidth = container.clientWidth;
@@ -6802,6 +7028,8 @@
       const nextWidth = window.innerWidth;
       if (Math.abs(nextWidth - lastViewportWidth) < 2) return;
       lastViewportWidth = nextWidth;
+      adaptPreviewLayout();
+      updateAllGliders(false);
       fitPreview();
       fitBulkPreview();
       fitFooterBrandText();
@@ -6809,6 +7037,8 @@
     });
     window.addEventListener("orientationchange", () => setTimeout(() => {
       lastViewportWidth = window.innerWidth;
+      adaptPreviewLayout();
+      updateAllGliders(false);
       fitPreview();
       fitBulkPreview();
       fitFooterBrandText();

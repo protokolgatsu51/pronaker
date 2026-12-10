@@ -496,13 +496,67 @@
       box-sizing: border-box;
     }
 
-    @media (min-width: 1061px) {
+    @media (min-width: 960px) {
       .desktop-preview-slot .preview-card-frame {
         padding: 18px;
       }
 
       .desktop-preview-slot .notepad-preview-viewport {
         padding: 12px;
+      }
+    }
+
+    /* Tablet Landscape & iPad Pro 13 Portrait compact 3-column workstation (960px - 1200px) */
+    @media (min-width: 960px) and (max-width: 1200px) {
+      .hero-section {
+        padding: 20px 18px 0;
+      }
+
+      .hero-title {
+        font-size: 29px;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: minmax(264px, 0.96fr) minmax(320px, 1.04fr) minmax(305px, 1fr);
+        gap: 14px;
+      }
+
+      .form-card {
+        padding: 16px;
+      }
+
+      .desktop-preview-slot .preview-card-frame {
+        padding: 14px;
+      }
+
+      .desktop-preview-slot .notepad-preview-viewport {
+        padding: 10px;
+      }
+
+      .form-btn-group {
+        gap: 8px;
+      }
+
+      .btn-generate,
+      .btn-print {
+        padding: 11px 10px;
+        font-size: 12.5px;
+      }
+
+      #kecilOptionsWrapper {
+        gap: 2px;
+        padding: 3px;
+      }
+
+      #kecilOptionsWrapper .tab-btn {
+        padding: 7px 4px;
+        font-size: 11px;
+        gap: 3px;
+      }
+
+      #kecilOptionsWrapper .tab-btn svg {
+        width: 11px;
+        height: 11px;
       }
     }
 
@@ -589,7 +643,7 @@
       display: none;
     }
 
-    @media (max-width: 1060px) {
+    @media (max-width: 959px) {
       .np-section-trigger-row {
         display: flex;
         justify-content: center;
@@ -2912,22 +2966,11 @@
       margin-top: 18px;
     }
 
-    @media (max-width: 1060px) {
+    @media (max-width: 959px) {
       .dashboard-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 18px;
         margin-bottom: 30px;
-      }
-
-      .hero-header {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 12px;
-      }
-
-      .hero-title {
-        font-size: 26px;
       }
 
       .mobile-preview-slot {
@@ -2943,7 +2986,7 @@
 
       .event-meta-grid {
         grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.9fr) !important;
-        gap: 6px !important;
+        gap: 10px !important;
         align-items: stretch !important;
       }
 
@@ -2952,7 +2995,7 @@
       }
 
       .event-meta-grid .form-label {
-        font-size: 10.5px;
+        font-size: 11px;
         gap: 4px;
         margin-bottom: 5px;
         min-height: 18px;
@@ -2961,8 +3004,8 @@
 
       .btn-text-action,
       .badge-time-preview {
-        font-size: 10px;
-        padding: 1px 5px;
+        font-size: 10.5px;
+        padding: 1.5px 6px;
       }
 
       .mobile-preview-slot .preview-card-frame {
@@ -2987,7 +3030,84 @@
       }
     }
 
-    @media (max-width: 768px) {
+    /* Dedicated Tablet Portrait tuning for Note Pad (768px - 959px) */
+    @media (min-width: 768px) and (max-width: 959px) {
+      .hero-section {
+        padding: 20px 24px 0;
+      }
+
+      .hero-title {
+        font-size: 26px;
+      }
+
+      .dashboard-grid {
+        max-width: 700px;
+        margin: 8px auto 34px;
+        gap: 18px;
+      }
+
+      .form-card {
+        padding: 22px 24px;
+      }
+
+      .mobile-preview-slot .preview-top-bar {
+        display: none !important;
+      }
+
+      .mobile-preview-slot .notepad-preview-viewport {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      .event-meta-grid {
+        gap: 14px !important;
+      }
+
+      .form-btn-group {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .form-input,
+      .form-textarea,
+      .form-select,
+      .form-input-sm,
+      input,
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+
+      .np-sheet-drawer {
+        max-width: 680px;
+      }
+    }
+
+    @media (max-width: 767px) {
+
+      .hero-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .event-meta-grid {
+        gap: 6px !important;
+      }
+
+      .event-meta-grid .form-label {
+        font-size: 10.5px;
+      }
+
+      .btn-text-action,
+      .badge-time-preview {
+        font-size: 10px;
+        padding: 1px 5px;
+      }
 
       /* Force >= 16px computed font-size on mobile inputs so iOS Safari never auto-zooms,
          while scaling visually down to ~13px for sleek compact proportions */
@@ -3901,7 +4021,7 @@
 
       <script>
         (function () {
-          if (window.innerWidth <= 1060) {
+          if (window.innerWidth <= 959) {
             var f = document.getElementById("previewCardFrame");
             var s = document.getElementById("mobilePreviewSlot");
             if (f && s && f.parentNode !== s) s.appendChild(f);
@@ -4560,7 +4680,7 @@
 
     function autoSizePosField(el) {
       if (!el) return;
-      if (window.innerWidth <= 768) return;
+      if (window.innerWidth <= 767) return;
       el.style.height = "auto";
       el.style.height = Math.max(48, el.scrollHeight + 2) + "px";
     }
@@ -4825,7 +4945,7 @@
 
     function autoSizeUnifiedField(el) {
       if (!el) return;
-      if (window.innerWidth <= 1060) return;
+      if (window.innerWidth <= 959) return;
       el.style.height = "auto";
       el.style.height = Math.min(210, Math.max(82, el.scrollHeight + 2)) + "px";
     }
@@ -4877,7 +4997,7 @@
       }
       isUnifiedFromKemnaker = false;
 
-      if (textarea && !silent && window.innerWidth > 768) {
+      if (textarea && !silent && window.innerWidth > 959) {
         textarea.focus();
       }
       renderNameList(targetRole);
@@ -5595,7 +5715,7 @@
       const time = (document.getElementById("inputTime").value || "").trim();
       const sep = currentNotepadType === "kecil" ? "," : "–";
       const useNum = true;
-      const isMobileView = window.innerWidth <= 1060;
+      const isMobileView = window.innerWidth <= 959;
 
       // Update title counter
       document.getElementById("titleCounter").textContent = `${rawTitle.length} karakter`;
@@ -5677,7 +5797,7 @@
         } else {
           // Both Pendamping & Peserta: Mobile uses horizontal swipe carousel, Desktop preview stacks top-and-bottom vertically
           const boxesToFit = [];
-          const useMobileCarousel = window.innerWidth <= 1060 && currentLayoutBoth === "single_page";
+          const useMobileCarousel = window.innerWidth <= 959 && currentLayoutBoth === "single_page";
           if (useMobileCarousel) {
             const cWrap = document.createElement("div");
             cWrap.className = "np-mobile-carousel-wrap";
@@ -5884,7 +6004,7 @@
       // 3. List Sections (+ Mobile inline dynamic trigger button placed directly below each section's items)
       const secWrap = document.createElement("div");
       secWrap.className = "np-sections-wrap";
-      const showMobileTriggers = !hideMobileTriggers && window.innerWidth <= 1060;
+      const showMobileTriggers = !hideMobileTriggers && window.innerWidth <= 959;
 
       sections.forEach((sec) => {
         const secEl = document.createElement("div");
@@ -6168,7 +6288,7 @@
 
       const focusListInput = (role, warnMsg) => {
         setTargetInputRole(role, { animate: false, syncModal: false });
-        if (window.innerWidth <= 1060) {
+        if (window.innerWidth <= 959) {
           openNotepadListSheet(role);
           setTimeout(() => {
             showNotepadFieldWarn(document.getElementById("unifiedInputText"), warnMsg);
@@ -6848,7 +6968,7 @@
     })();
 
     function adaptNotepadPreviewLayout() {
-      const isMobile = window.innerWidth <= 1060;
+      const isMobile = window.innerWidth <= 959;
       const frame = document.getElementById("previewCardFrame");
       const mobileSlot = document.getElementById("mobilePreviewSlot");
       const desktopSlot = document.getElementById("desktopPreviewSlot");
@@ -6903,7 +7023,7 @@
     }
 
     function computeDesktopPreviewTargets() {
-      if (window.innerWidth <= 1060 || document.body.classList.contains("np-modal-open")) {
+      if (window.innerWidth <= 959 || document.body.classList.contains("np-modal-open")) {
         return { y1: 0, y2: 0, maxY1: 0, maxY2: 0, isSplitBoth: false };
       }
       const grid = document.querySelector(".dashboard-grid");
@@ -6972,7 +7092,7 @@
     }
 
     function scheduleDesktopPreviewFollow(immediate = false) {
-      if (window.innerWidth <= 1060) {
+      if (window.innerWidth <= 959) {
         if (desktopFollowRaf) {
           cancelAnimationFrame(desktopFollowRaf);
           desktopFollowRaf = null;
@@ -7043,13 +7163,13 @@
           if (el) colObs.observe(el);
         });
       }
-      let wasMobileView = window.innerWidth <= 1060;
+      let wasMobileView = window.innerWidth <= 959;
       let lastNotepadViewportWidth = window.innerWidth;
       window.addEventListener("resize", () => {
         const nextWidth = window.innerWidth;
         if (Math.abs(nextWidth - lastNotepadViewportWidth) < 2) return;
         lastNotepadViewportWidth = nextWidth;
-        const nowMobileView = nextWidth <= 1060;
+        const nowMobileView = nextWidth <= 959;
         adaptNotepadPreviewLayout();
         if (nowMobileView !== wasMobileView) {
           wasMobileView = nowMobileView;
