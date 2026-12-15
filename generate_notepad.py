@@ -477,58 +477,53 @@ def build_notepad_pdf(data, output_path=None):
         c.save()
         
     elif notepad_type == "kecil":
-        if kecil_mode == "pendamping":
-            c = canvas.Canvas(dest, pagesize=(page_w, page_h))
+        # Always A4 Landscape (841.92pt x 595.32pt) for Notepad Kecil to save paper,
+        # and only render non-empty lists (Pendamping, Peserta, or both side-by-side).
+        pend_list = data.get("pendamping_list") or []
+        pes_list = data.get("peserta_list") or []
+        if pend_list and pes_list:
+            effective_mode = kecil_mode if kecil_mode in ("pendamping", "peserta") else "both"
+        elif pend_list:
+            effective_mode = "pendamping"
+        elif pes_list:
+            effective_mode = "peserta"
+        else:
+            effective_mode = kecil_mode if kecil_mode in ("pendamping", "peserta") else "pendamping"
+
+        land_w, land_h = page_h, page_w  # 841.92 x 595.32
+        gap_boxes = 40.0
+        total_boxes_w = (KECIL_W * 2) + gap_boxes
+        margin_x = (land_w - total_boxes_w) / 2.0
+        box_y = land_h - 72.0 - KECIL_H
+
+        if effective_mode == "pendamping":
+            c = canvas.Canvas(dest, pagesize=(land_w, land_h))
             c.setTitle("Note Pad Tools Kemnaker RI - Pendamping Kemnaker")
-            box_x = 108.14  # Exact coordinate from Contoh Notepad Kecil (Kemnaker).pdf
-            box_y = page_h - 72.0 - KECIL_H
-            draw_notepad_box(c, box_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_pendamping")
+            draw_notepad_box(c, margin_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_pendamping")
             c.showPage()
             c.save()
-            
-        elif kecil_mode == "peserta":
-            c = canvas.Canvas(dest, pagesize=(page_w, page_h))
+
+        elif effective_mode == "peserta":
+            c = canvas.Canvas(dest, pagesize=(land_w, land_h))
             c.setTitle("Note Pad Tools Kemnaker RI - Peserta Tamu")
-            box_x = 108.14  # Exact coordinate from Contoh Notepad Kecil (Tamu).pdf
-            box_y = page_h - 72.0 - KECIL_H
-            draw_notepad_box(c, box_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_peserta")
+            draw_notepad_box(c, margin_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_peserta")
             c.showPage()
             c.save()
-            
+
         else:  # both
+            c = canvas.Canvas(dest, pagesize=(land_w, land_h))
+            c.setTitle("Note Pad Tools Kemnaker RI - Pendamping & Peserta")
             if layout_both == "single_page":
                 # 1 Page A4 Landscape: 2 boxes side-by-side
-                land_w, land_h = page_h, page_w  # 841.92 x 595.32
-                c = canvas.Canvas(dest, pagesize=(land_w, land_h))
-                c.setTitle("Note Pad Tools Kemnaker RI - Pendamping & Peserta")
-                
-                gap_boxes = 40.0
-                total_boxes_w = (KECIL_W * 2) + gap_boxes
-                margin_x = (land_w - total_boxes_w) / 2.0
-                box_y = land_h - 72.0 - KECIL_H
-                
-                # Box 1 (Left): Pendamping
                 draw_notepad_box(c, margin_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_pendamping")
-                # Box 2 (Right): Peserta
                 draw_notepad_box(c, margin_x + KECIL_W + gap_boxes, box_y, KECIL_W, KECIL_H, data, mode="kecil_peserta")
-                
                 c.showPage()
-                c.save()
             else:
-                # 2 Pages A4 Portrait
-                c = canvas.Canvas(dest, pagesize=(page_w, page_h))
-                c.setTitle("Note Pad Tools Kemnaker RI - Pendamping & Peserta")
-                box_x = 108.14
-                box_y = page_h - 72.0 - KECIL_H
-                
-                # Page 1: Pendamping
-                draw_notepad_box(c, box_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_pendamping")
+                draw_notepad_box(c, margin_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_pendamping")
                 c.showPage()
-                
-                # Page 2: Peserta
-                draw_notepad_box(c, box_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_peserta")
+                draw_notepad_box(c, margin_x, box_y, KECIL_W, KECIL_H, data, mode="kecil_peserta")
                 c.showPage()
-                c.save()
+            c.save()
 
     if output_path is None:
         buf.seek(0)

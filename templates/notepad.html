@@ -542,22 +542,6 @@
         padding: 11px 10px;
         font-size: 12.5px;
       }
-
-      #kecilOptionsWrapper {
-        gap: 2px;
-        padding: 3px;
-      }
-
-      #kecilOptionsWrapper .tab-btn {
-        padding: 7px 4px;
-        font-size: 11px;
-        gap: 3px;
-      }
-
-      #kecilOptionsWrapper .tab-btn svg {
-        width: 11px;
-        height: 11px;
-      }
     }
 
     .desktop-right-slot {
@@ -633,9 +617,8 @@
       font-size: 11.5px;
     }
 
-    .desktop-right-slot .input-subpanel {
-      margin-bottom: 10px;
-      padding: 10px;
+    .desktop-right-slot .unified-input-card {
+      margin-bottom: 12px;
     }
 
     /* Inline Preview Trigger Buttons (visible only on mobile preview) */
@@ -1865,20 +1848,8 @@
       color: #1e293b;
     }
 
-    .input-subpanel {
-      background: #e8eef5;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
     .desktop-right-slot .unified-input-card {
       margin-bottom: 12px;
-    }
-
-    .unified-input-card .input-subpanel {
-      margin-bottom: 0;
     }
 
     .unified-role-tray {
@@ -2025,14 +1996,14 @@
       line-height: 1.3;
     }
 
-    .input-subpanel .form-input,
-    .input-subpanel .form-textarea {
+    .unified-input-card .form-input,
+    .unified-input-card .form-textarea {
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
     }
 
-    .input-subpanel .form-input:focus,
-    .input-subpanel .form-textarea:focus {
+    .unified-input-card .form-input:focus,
+    .unified-input-card .form-textarea:focus {
       background: #ffffff;
       border-color: var(--kemnaker-blue);
       box-shadow: 0 0 0 3.5px rgba(21, 64, 106, 0.15);
@@ -3050,6 +3021,20 @@
       margin-top: 18px;
     }
 
+    @media (min-width: 960px) {
+      .desktop-preview-slot.is-split-both .preview-card-frame {
+        padding: 12px;
+      }
+
+      .desktop-preview-slot.is-split-both .notepad-preview-viewport {
+        padding: 8px;
+      }
+
+      .desktop-preview-slot.is-split-both .preview-card-frame.is-split-second {
+        margin-top: 14px;
+      }
+    }
+
     @media (max-width: 959px) {
       .dashboard-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -3769,36 +3754,6 @@
         <!-- Kolom Kiri: Informasi Kegiatan & Aksi Output -->
         <div class="form-card" id="leftInfoCard">
 
-          <!-- Pilihan Konten Lembar Kecil -->
-          <div id="kecilOptionsWrapper" class="tab-switch-wrap" style="display: none;">
-            <div class="tab-switch-glider" id="kecilModeGlider" aria-hidden="true"></div>
-            <button type="button" class="tab-btn" id="btnKecilPendamping" onclick="setKecilMode('pendamping')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-              <span>Pendamping</span>
-            </button>
-            <button type="button" class="tab-btn" id="btnKecilPeserta" onclick="setKecilMode('peserta')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="8.5" cy="7" r="4"></circle>
-                <polyline points="17 11 19 13 23 9"></polyline>
-              </svg>
-              <span>Peserta</span>
-            </button>
-            <button type="button" class="tab-btn active" id="btnKecilBoth" onclick="setKecilMode('both')"
-              title="Mencetak keduanya dalam 1 halaman A4 Landscape">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              <span>Keduanya</span>
-            </button>
-          </div>
-
           <!-- Mobile Unified Live Preview Slot -->
           <div id="mobilePreviewSlot" class="mobile-preview-slot"></div>
 
@@ -3943,7 +3898,6 @@
 
                 <!-- Panel Input Tunggal Terpadu (Pendamping & Peserta, Satuan maupun Banyak) -->
                 <div class="role-manager-card unified-input-card" id="unifiedInputCard">
-                  <div class="input-subpanel">
                     <div class="unified-role-tray" id="unifiedRoleTray" role="group" aria-label="Pilih Daftar Tujuan">
                       <div class="unified-role-glider" id="unifiedRoleGlider" aria-hidden="true"></div>
                       <button type="button" class="unified-role-btn active" id="btnTargetRole_pendamping"
@@ -4038,7 +3992,6 @@
                         </div>
                       </div>
                     </div>
-                  </div>
                 </div>
 
                 <!-- Role Card 1: Pendamping (Kemnaker) -->
@@ -4485,17 +4438,13 @@
       currentNotepadType = type;
       const btnB = document.getElementById("btnTypeBesar");
       const btnK = document.getElementById("btnTypeKecil");
-      const kecilOpts = document.getElementById("kecilOptionsWrapper");
 
       if (type === "besar") {
         btnB.classList.add("active");
         btnK.classList.remove("active");
-        if (kecilOpts) kecilOpts.style.display = "none";
       } else {
         btnK.classList.add("active");
         btnB.classList.remove("active");
-        if (kecilOpts) kecilOpts.style.display = "flex";
-        requestAnimationFrame(() => updateKecilModeGlider());
       }
 
       updateKecilModeTabs();
@@ -4550,12 +4499,13 @@
       }
     }
 
-    function updateKecilModeGlider() {
-      const wrap = document.getElementById("kecilOptionsWrapper");
-      const glider = document.getElementById("kecilModeGlider");
-      const activeBtn = wrap ? wrap.querySelector(".tab-btn.active") : null;
-      if (!wrap || !glider || !activeBtn || wrap.style.display === "none") return;
-      updateElementGlider(wrap, glider, activeBtn, true);
+    function getEffectiveKecilMode() {
+      const hasPend = pendampingList.length > 0;
+      const hasPes = pesertaList.length > 0;
+      if (hasPend && hasPes) return "both";
+      if (hasPend) return "pendamping";
+      if (hasPes) return "peserta";
+      return activeListTab === "peserta" ? "peserta" : "pendamping";
     }
 
     function updateUnifiedRoleGlider(animate = true) {
@@ -4574,7 +4524,6 @@
 
     function updateAllNotepadGliders(animate = false) {
       updateTypeGlider();
-      updateKecilModeGlider();
       updateUnifiedRoleGlider(animate);
     }
 
@@ -4622,16 +4571,15 @@
           updateNpModalMiniPreview();
         }
       }
+
+      if (opts.updatePreview !== false && currentNotepadType === "kecil" && pendampingList.length === 0 && pesertaList.length === 0) {
+        updateNotepadPreview();
+      }
     }
 
     function setKecilMode(mode) {
-      currentKecilMode = mode;
+      currentKecilMode = mode || getEffectiveKecilMode();
       currentLayoutBoth = "single_page";
-      document.getElementById("btnKecilPendamping").classList.toggle("active", mode === "pendamping");
-      document.getElementById("btnKecilPeserta").classList.toggle("active", mode === "peserta");
-      document.getElementById("btnKecilBoth").classList.toggle("active", mode === "both");
-
-      updateKecilModeGlider();
       updateKecilModeTabs();
       updateNotepadPreview();
     }
@@ -4642,27 +4590,9 @@
       const roleTray = document.getElementById("unifiedRoleTray");
       if (!cardPend || !cardPes) return;
 
-      if (currentNotepadType === "kecil") {
-        if (currentKecilMode === "pendamping") {
-          cardPend.style.display = "block";
-          cardPes.style.display = "none";
-          if (roleTray) roleTray.style.display = "none";
-          setTargetInputRole("pendamping", { animate: false, syncModal: false });
-        } else if (currentKecilMode === "peserta") {
-          cardPend.style.display = "none";
-          cardPes.style.display = "block";
-          if (roleTray) roleTray.style.display = "none";
-          setTargetInputRole("peserta", { animate: false, syncModal: false });
-        } else {
-          cardPend.style.display = "block";
-          cardPes.style.display = "block";
-          if (roleTray) roleTray.style.display = "flex";
-        }
-      } else {
-        cardPend.style.display = "block";
-        cardPes.style.display = "block";
-        if (roleTray) roleTray.style.display = "flex";
-      }
+      cardPend.style.display = "block";
+      cardPes.style.display = "block";
+      if (roleTray) roleTray.style.display = "flex";
       requestAnimationFrame(() => updateUnifiedRoleGlider(false));
     }
 
@@ -5858,11 +5788,12 @@
         wrap.appendChild(stack);
         autoFitPreviewBox(boxEl, "besar", previewTotalItems);
       } else {
-        // Notepad Kecil
+        // Notepad Kecil: tampilkan contoh/isi sesuai daftar yang terisi (atau pilihan tab kanan jika keduanya kosong)
+        const effKecilMode = getEffectiveKecilMode();
         const pendSpec = getKecilPreviewSection("pendamping");
         const pesSpec = getKecilPreviewSection("peserta");
 
-        if (currentKecilMode === "pendamping") {
+        if (effKecilMode === "pendamping") {
           const stack = document.createElement("div");
           stack.className = "np-pages-stack";
           const boxEl = buildPreviewBoxElement({
@@ -5873,7 +5804,7 @@
           stack.appendChild(boxEl);
           wrap.appendChild(stack);
           autoFitPreviewBox(boxEl, "kecil", pendSpec.count);
-        } else if (currentKecilMode === "peserta") {
+        } else if (effKecilMode === "peserta") {
           const stack = document.createElement("div");
           stack.className = "np-pages-stack";
           const boxEl = buildPreviewBoxElement({
@@ -6246,7 +6177,7 @@
     }
 
     // Auto Fit Preview Scaling
-    function fitViewportWrapStage(viewport, stage, wrap, defaultW, defaultH) {
+    function fitViewportWrapStage(viewport, stage, wrap, defaultW, defaultH, maxScale = 1) {
       if (!viewport || !wrap) return;
       wrap.style.position = "absolute";
       wrap.style.top = "0";
@@ -6260,8 +6191,8 @@
       const wrapWidth = wrap.offsetWidth || wrap.scrollWidth || defaultW;
       const wrapHeight = wrap.offsetHeight || wrap.scrollHeight || defaultH;
 
-      let scale = 1;
-      if (availWidth < wrapWidth) {
+      let scale = maxScale;
+      if (availWidth < wrapWidth * scale) {
         scale = Math.max(0.2, availWidth / wrapWidth);
       }
 
@@ -6276,17 +6207,19 @@
       wrap.style.transform = `scale(${scale})`;
 
       viewport.style.height = "auto";
-      viewport.style.minHeight = "auto";
+      viewport.style.minHeight = "";
     }
 
     function fitNotepadPreview() {
       const viewport = document.getElementById("previewViewport");
       const stage = document.getElementById("notepadScaleStage");
       const wrap = document.getElementById("notepadSheetWrap");
+      const desktopSlot = document.getElementById("desktopPreviewSlot");
       if (!viewport || !wrap) return;
 
       const carousel = wrap.querySelector(".np-mobile-carousel-wrap");
       if (carousel) {
+        if (desktopSlot) desktopSlot.classList.remove("is-split-both");
         if (stage) {
           stage.style.width = "100%";
           stage.style.height = "auto";
@@ -6313,22 +6246,33 @@
           }
         });
         viewport.style.height = "auto";
-        viewport.style.minHeight = "auto";
+        viewport.style.minHeight = "";
         return;
+      }
+
+      const frameSecond = document.getElementById("previewCardFrameSecond");
+      const isDesktopSplit = Boolean(frameSecond && frameSecond.style.display !== "none" && window.innerWidth > 959);
+      if (desktopSlot) {
+        desktopSlot.classList.toggle("is-split-both", isDesktopSplit);
       }
 
       const defaultW = currentNotepadType === "besar" ? 442.4 : 314.72;
       const defaultH = currentNotepadType === "besar" ? 644.4 : 438.07;
-      fitViewportWrapStage(viewport, stage, wrap, defaultW, defaultH);
+      let maxScale = 1;
+      if (isDesktopSplit) {
+        const availVh = Math.max(460, (window.innerHeight || 864) - 104);
+        maxScale = Math.max(0.68, Math.min(0.84, (availVh - 102) / (2 * 438.07)));
+      }
+      fitViewportWrapStage(viewport, stage, wrap, defaultW, defaultH, maxScale);
 
-      const frameSecond = document.getElementById("previewCardFrameSecond");
-      if (frameSecond && frameSecond.style.display !== "none") {
+      if (isDesktopSplit) {
         fitViewportWrapStage(
           document.getElementById("previewViewportSecond"),
           document.getElementById("notepadScaleStageSecond"),
           document.getElementById("notepadSheetWrapSecond"),
           314.72,
-          438.07
+          438.07,
+          maxScale
         );
       }
 
@@ -6388,30 +6332,9 @@
         showNotepadFieldWarn(document.getElementById("unifiedInputText"), warnMsg);
       };
 
-      if (currentNotepadType === "besar") {
-        if (pendampingList.length === 0 && pesertaList.length === 0) {
-          focusListInput(activeListTab || "pendamping", "Tambahkan minimal 1 nama Pendamping atau Peserta.");
-          return false;
-        }
-      } else {
-        if (currentKecilMode === "pendamping" && pendampingList.length === 0) {
-          focusListInput("pendamping", "Tambahkan minimal 1 nama Pendamping terlebih dahulu.");
-          return false;
-        }
-        if (currentKecilMode === "peserta" && pesertaList.length === 0) {
-          focusListInput("peserta", "Tambahkan minimal 1 nama Peserta terlebih dahulu.");
-          return false;
-        }
-        if (currentKecilMode === "both") {
-          if (pendampingList.length === 0) {
-            focusListInput("pendamping", "Tambahkan minimal 1 nama Pendamping terlebih dahulu.");
-            return false;
-          }
-          if (pesertaList.length === 0) {
-            focusListInput("peserta", "Tambahkan minimal 1 nama Peserta terlebih dahulu.");
-            return false;
-          }
-        }
+      if (pendampingList.length === 0 && pesertaList.length === 0) {
+        focusListInput(activeListTab || "pendamping", "Tambahkan minimal 1 nama Pendamping atau Peserta.");
+        return false;
       }
       clearNotepadFieldWarns();
       return true;
@@ -6447,79 +6370,34 @@
             count: pendampingList.length + pesertaList.length
           }]
         });
-      } else if (currentKecilMode === "pendamping") {
-        pages.push({
-          widthPt: 595.32,
-          heightPt: 841.92,
-          slots: [{
+      } else {
+        // Notepad Kecil: selalu Landscape A4 (841.92 x 595.32) dan hanya cetak bagian yang terisi
+        const effKecilMode = getEffectiveKecilMode();
+        const slots = [];
+        if (effKecilMode === "pendamping" || effKecilMode === "both") {
+          slots.push({
             boxType: "kecil",
             isFullBesar: false,
-            leftPt: 108.14,
+            leftPt: 86.24,
             topPt: 72.0,
             sections: [{ role: "pendamping", header: "Pendamping :", headerIndent: 2, items: pendampingList, isPlaceholder: false }],
             count: pendampingList.length
-          }]
-        });
-      } else if (currentKecilMode === "peserta") {
-        pages.push({
-          widthPt: 595.32,
-          heightPt: 841.92,
-          slots: [{
+          });
+        }
+        if (effKecilMode === "peserta" || effKecilMode === "both") {
+          slots.push({
             boxType: "kecil",
             isFullBesar: false,
-            leftPt: 108.14,
+            leftPt: effKecilMode === "both" ? 440.96 : 86.24,
             topPt: 72.0,
             sections: [{ role: "peserta", header: "", headerIndent: 0, items: pesertaList, isPlaceholder: false }],
             count: pesertaList.length
-          }]
-        });
-      } else if (currentLayoutBoth === "single_page") {
+          });
+        }
         pages.push({
           widthPt: 841.92,
           heightPt: 595.32,
-          slots: [
-            {
-              boxType: "kecil",
-              isFullBesar: false,
-              leftPt: 86.24,
-              topPt: 72.0,
-              sections: [{ role: "pendamping", header: "Pendamping :", headerIndent: 2, items: pendampingList, isPlaceholder: false }],
-              count: pendampingList.length
-            },
-            {
-              boxType: "kecil",
-              isFullBesar: false,
-              leftPt: 440.96,
-              topPt: 72.0,
-              sections: [{ role: "peserta", header: "", headerIndent: 0, items: pesertaList, isPlaceholder: false }],
-              count: pesertaList.length
-            }
-          ]
-        });
-      } else {
-        pages.push({
-          widthPt: 595.32,
-          heightPt: 841.92,
-          slots: [{
-            boxType: "kecil",
-            isFullBesar: false,
-            leftPt: 108.14,
-            topPt: 72.0,
-            sections: [{ role: "pendamping", header: "Pendamping :", headerIndent: 2, items: pendampingList, isPlaceholder: false }],
-            count: pendampingList.length
-          }]
-        });
-        pages.push({
-          widthPt: 595.32,
-          heightPt: 841.92,
-          slots: [{
-            boxType: "kecil",
-            isFullBesar: false,
-            leftPt: 108.14,
-            topPt: 72.0,
-            sections: [{ role: "peserta", header: "", headerIndent: 0, items: pesertaList, isPlaceholder: false }],
-            count: pesertaList.length
-          }]
+          slots
         });
       }
 
@@ -6800,7 +6678,7 @@
       if (!validateNotepadInputs()) return;
       const data = {
         notepad_type: currentNotepadType,
-        kecil_mode: currentKecilMode,
+        kecil_mode: currentNotepadType === "kecil" ? getEffectiveKecilMode() : "both",
         layout_both: currentLayoutBoth,
         title: document.getElementById("inputTitle").value.trim(),
         hari_tanggal: document.getElementById("inputDate").value.trim(),
@@ -7061,6 +6939,7 @@
     function adaptNotepadPreviewLayout() {
       const isMobile = window.innerWidth <= 959;
       const frame = document.getElementById("previewCardFrame");
+      const frameSecond = document.getElementById("previewCardFrameSecond");
       const mobileSlot = document.getElementById("mobilePreviewSlot");
       const desktopSlot = document.getElementById("desktopPreviewSlot");
       const workspace = document.getElementById("daftarNamaWorkspace");
@@ -7072,8 +6951,12 @@
             mobileSlot.appendChild(frame);
           }
         } else {
-          if (frame.parentNode !== desktopSlot) {
-            desktopSlot.appendChild(frame);
+          if (frame.parentNode !== desktopSlot || (frameSecond && frameSecond.parentNode === desktopSlot && frame.nextElementSibling !== frameSecond)) {
+            if (frameSecond && frameSecond.parentNode === desktopSlot) {
+              desktopSlot.insertBefore(frame, frameSecond);
+            } else {
+              desktopSlot.appendChild(frame);
+            }
           }
         }
       }
@@ -7130,32 +7013,45 @@
       const vpBottom = (window.innerHeight || 900) - 14;
       const vpH = Math.max(180, vpBottom - vpTop);
       const vpCenter = vpTop + vpH * 0.5;
+      const followWeight = gridRect.top > vpTop
+        ? Math.max(0, Math.min(1, 1 - (gridRect.top - vpTop) / 58))
+        : 1;
 
       const isSplitBoth = Boolean(f2 && f2.style.display !== "none" && f2.offsetHeight > 0);
       if (isSplitBoth) {
         const card2H = f2.offsetHeight;
-        const card2NaturalTop = f2.offsetTop; // frame1 + 18px gap in column 2
+        const card2NaturalTop = f2.offsetTop; // frame1 + gap in column 2
+        const splitGap = Math.max(12, card2NaturalTop - card1H);
         const rolePes = document.getElementById("roleCard_peserta");
         const pesStartInGrid = rolePes ? Math.max(0, rolePes.getBoundingClientRect().top - gridRect.top) : card2NaturalTop;
 
-        // Card 2 (Peserta): NEVER exceed gridRect.height (so it never overlaps footer or pushes scroll overflow)
-        const maxAbsTop2 = Math.max(card2NaturalTop, gridRect.height - card2H);
-        const minAbsTop2 = Math.min(maxAbsTop2, Math.max(card1H + 18, pesStartInGrid));
-        const desiredTop2 = Math.max(vpTop, vpCenter - card2H * 0.5);
+        // Card 1 (Pendamping): glides smoothly within Pendamping zone above roleCard_peserta,
+        // leaving room below for Card 2 without exceeding gridRect.height (footer).
+        const maxY1 = Math.max(0, Math.min(
+          pesStartInGrid - splitGap - card1H,
+          gridRect.height - card2H - splitGap - card1H
+        ));
+        const centeredTop1 = Math.max(vpTop, vpCenter - card1H * 0.5);
+        const desiredTop1 = gridRect.top + (centeredTop1 - gridRect.top) * followWeight;
+        const y1 = Math.max(0, Math.min(maxY1, desiredTop1 - gridRect.top));
+
+        // Card 2 (Peserta): sits naturally below Card 1 at top so BOTH cards are visible immediately,
+        // stays clear of Card 1 as it moves, and glides smoothly down through Peserta without overlapping footer.
+        const minAbsTop2 = Math.max(card2NaturalTop, card1H + y1 + splitGap);
+        const maxAbsTop2 = Math.max(minAbsTop2, gridRect.height - card2H);
+        const centeredTop2 = Math.max(vpTop, vpCenter - card2H * 0.5);
+        const naturalVpTop2 = gridRect.top + card2NaturalTop;
+        const desiredTop2 = naturalVpTop2 + (centeredTop2 - naturalVpTop2) * followWeight;
         const targetAbsTop2 = Math.max(minAbsTop2, Math.min(maxAbsTop2, desiredTop2 - gridRect.top));
         const maxY2 = Math.max(0, maxAbsTop2 - card2NaturalTop);
         const y2 = Math.max(0, Math.min(maxY2, targetAbsTop2 - card2NaturalTop));
-
-        // Card 1 (Pendamping): stays within Pendamping zone above Card 2 and never touches Card 2 or leaves grid
-        const maxY1 = Math.max(0, Math.min(pesStartInGrid - 18 - card1H, targetAbsTop2 - 18 - card1H, gridRect.height - card1H));
-        const desiredTop1 = Math.max(vpTop, vpCenter - card1H * 0.5);
-        const y1 = Math.max(0, Math.min(maxY1, desiredTop1 - gridRect.top));
         return { y1, y2, maxY1, maxY2, isSplitBoth: true };
       }
 
       const maxY1 = Math.max(0, gridRect.height - card1H);
       if (maxY1 < 2) return { y1: 0, y2: 0, maxY1: 0, maxY2: 0, isSplitBoth: false };
-      const desiredTop1 = Math.max(vpTop, vpCenter - card1H * 0.5);
+      const centeredTop1 = Math.max(vpTop, vpCenter - card1H * 0.5);
+      const desiredTop1 = gridRect.top + (centeredTop1 - gridRect.top) * followWeight;
       const y1 = Math.max(0, Math.min(maxY1, desiredTop1 - gridRect.top));
       return { y1, y2: 0, maxY1, maxY2: 0, isSplitBoth: false };
     }
