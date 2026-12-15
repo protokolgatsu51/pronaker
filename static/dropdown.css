@@ -133,28 +133,27 @@
   left: 0;
   right: 0;
   z-index: 9999;
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #ffffff;
   border: 1.5px solid rgba(21, 64, 106, 0.16);
   border-radius: 14px;
   padding: 6px;
   box-shadow: 0 16px 38px -4px rgba(15, 23, 42, 0.18), 0 6px 16px -2px rgba(21, 64, 106, 0.1);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-6px) scale(0.98);
+  transform: translateY(-4px);
   transform-origin: top center;
-  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0.2s;
+  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.16s;
   pointer-events: none;
+  box-sizing: border-box;
 }
 
 .custom-select-wrapper.open .custom-select-menu,
 .custom-select-menu.open {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
   pointer-events: auto;
 }
 
@@ -162,12 +161,18 @@
 .custom-select-menu.drop-up {
   top: auto;
   bottom: calc(100% + 6px);
+  transform: translateY(4px);
   transform-origin: bottom center;
 }
 
+.custom-select-wrapper.open.drop-up .custom-select-menu,
+.custom-select-menu.open.drop-up {
+  transform: translateY(0);
+}
+
 .custom-select-menu.portal-open {
-  position: fixed;
-  z-index: 250000;
+  position: absolute;
+  z-index: 2500;
   box-sizing: border-box;
 }
 
@@ -216,6 +221,9 @@
 .custom-select-options {
   max-height: 290px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 2px;
   display: flex;
   flex-direction: column;
@@ -255,7 +263,7 @@
   font-weight: 500;
   color: #334155;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.12s ease, color 0.12s ease;
   line-height: 1.35;
   text-decoration: none;
 }
@@ -263,7 +271,6 @@
 .custom-select-option:hover {
   background: #f0f5fa;
   color: var(--kemnaker-blue);
-  transform: translateX(2px);
 }
 
 .custom-select-option.selected {
@@ -321,7 +328,6 @@
 
 .custom-select-option:hover .custom-select-opt-avatar.has-photo {
   border-color: var(--kemnaker-blue);
-  transform: scale(1.04);
 }
 
 .custom-select-option.selected .custom-select-opt-avatar:not(.has-photo) {
@@ -427,10 +433,8 @@
   max-width: min(320px, calc(100vw - 36px));
   box-shadow: 0 16px 36px -4px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(21, 64, 106, 0.08);
   border: 1.5px solid rgba(21, 64, 106, 0.15);
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  z-index: 250000;
+  background: #ffffff;
+  z-index: 2500;
 }
 
 .custom-select-wrapper.compact .custom-select-options,

@@ -144,63 +144,25 @@
 
     reposition() {
       if (!this.isOpen || !this.trigger || !this.menu) return;
-      const rect = this.trigger.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) {
-        this.close();
-        return;
-      }
+      const scrollHost = this.wrapper.closest(".sheet-content, .np-sheet-content");
+      const openUp = global.positionMenuZeroJitter(this.menu, this.trigger, scrollHost, {
+        menuW: this.config.pillMini
+          ? Math.max(this.trigger.getBoundingClientRect().width, 96)
+          : (this.config.compact
+            ? Math.min(Math.max(this.trigger.getBoundingClientRect().width, 235), Math.min(320, window.innerWidth - 24))
+            : Math.min(this.trigger.getBoundingClientRect().width, window.innerWidth - 16)),
+        alignRight: !!this.config.pillMini,
+        desiredMin: this.config.pillMini ? 115 : 175,
+        noScroll: !!this.config.noScroll,
+        scrollContainer: this.optionsContainer,
+        defaultOptMax: this.config.compact ? 220 : 290,
+        searchOverhead: this.config.searchable ? 52 : 12,
+        gapPx: 6,
+        onZeroRect: () => this.close()
+      });
 
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      let menuW = rect.width;
-      if (this.config.pillMini) {
-        menuW = Math.max(rect.width, 96);
-      } else if (this.config.compact) {
-        menuW = Math.min(Math.max(rect.width, 235), Math.min(320, vw - 24));
-      } else {
-        menuW = Math.min(rect.width, vw - 16);
-      }
-
-      let leftPos = rect.left;
-      if (this.config.pillMini) {
-        leftPos = rect.right - menuW;
-      }
-      leftPos = Math.max(8, Math.min(leftPos, vw - menuW - 8));
-
-      const spaceBelow = vh - rect.bottom - 12;
-      const spaceAbove = rect.top - 12;
-      const desiredMin = this.config.pillMini ? 115 : 175;
-      const openUp = !this.config.noScroll && spaceBelow < desiredMin && spaceAbove > spaceBelow;
-
-      this.menu.style.position = "fixed";
-      this.menu.style.left = leftPos + "px";
-      this.menu.style.right = "auto";
-      this.menu.style.width = menuW + "px";
-      this.menu.style.minWidth = menuW + "px";
-      this.menu.style.zIndex = "250000";
-
-      const searchOverhead = this.config.searchable ? 52 : 12;
-      const defaultOptMax = this.config.compact ? 220 : 290;
-
-      if (openUp) {
-        this.wrapper.classList.add("drop-up");
-        this.menu.classList.add("drop-up");
-        this.menu.style.top = "auto";
-        this.menu.style.bottom = (vh - rect.top + 5) + "px";
-        const maxOptsH = Math.max(96, Math.min(defaultOptMax, spaceAbove - searchOverhead));
-        if (!this.config.noScroll) {
-          this.optionsContainer.style.maxHeight = maxOptsH + "px";
-        }
-      } else {
-        this.wrapper.classList.remove("drop-up");
-        this.menu.classList.remove("drop-up");
-        this.menu.style.bottom = "auto";
-        this.menu.style.top = (rect.bottom + 5) + "px";
-        const maxOptsH = Math.max(96, Math.min(defaultOptMax, spaceBelow - searchOverhead));
-        if (!this.config.noScroll) {
-          this.optionsContainer.style.maxHeight = maxOptsH + "px";
-        }
-      }
+      this.wrapper.classList.toggle("drop-up", !!openUp);
+      this.menu.classList.toggle("drop-up", !!openUp);
     }
 
     open() {
@@ -221,12 +183,21 @@
         else c.classList.remove("open");
       });
 
-      if (this.menu.parentNode !== document.body) {
-        document.body.appendChild(this.menu);
+      const scrollHost = this.wrapper.closest(".sheet-content, .np-sheet-content");
+      if (scrollHost) {
+        if (this.menu.parentNode !== scrollHost) {
+          scrollHost.appendChild(this.menu);
+        }
+        this.menu.classList.add("portal-open");
+      } else {
+        if (this.menu.parentNode !== this.wrapper) {
+          this.wrapper.appendChild(this.menu);
+        }
+        this.menu.classList.remove("portal-open");
       }
 
       this.wrapper.classList.add("open");
-      this.menu.classList.add("open", "portal-open");
+      this.menu.classList.add("open");
       this.trigger.setAttribute("aria-expanded", "true");
       this.isOpen = true;
       this.reposition();
@@ -561,14 +532,92 @@
     }
   });
 
-  window.addEventListener("scroll", (e) => {
-    if (e.target && e.target.closest && e.target.closest(".custom-select-menu")) return;
-    document.querySelectorAll(".custom-select-wrapper.open").forEach(w => {
-      const selectId = w.id ? w.id.replace("customSelect_", "") : "";
-      const inst = selectId ? document.getElementById(selectId)?._modernDropdown : null;
-      if (inst && typeof inst.reposition === "function") inst.reposition();
-    });
-  }, true);
+  function positionMenuZeroJitter(menu, anchorEl, scrollHost, opts = {}) {
+    if (!menu || !anchorEl) return false;
+    const rect = anchorEl.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      if (typeof opts.onZeroRect === "function") opts.onZeroRect();
+      return false;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const menuW = opts.menuW || rect.width;
+    const desiredMin = opts.desiredMin || 175;
+    const defaultOptMax = opts.defaultOptMax || 260;
+    const searchOverhead = opts.searchOverhead || 0;
+    const gapPx = opts.gapPx || 5;
+    const noScroll = !!opts.noScroll;
+    const scrollTarget = opts.scrollContainer || menu;
+
+    let openUp = false;
+
+    if (scrollHost && menu.parentNode === scrollHost) {
+      const hostRect = scrollHost.getBoundingClientRect();
+      const visibleTop = Math.max(hostRect.top, 0);
+      const visibleBottom = Math.min(hostRect.bottom, vh);
+      const spaceBelow = visibleBottom - rect.bottom - 10;
+      const spaceAbove = rect.top - visibleTop - 10;
+      openUp = !noScroll && spaceBelow < desiredMin && spaceAbove > spaceBelow;
+
+      let leftInHost = (opts.alignRight ? (rect.right - menuW) : rect.left) - hostRect.left + scrollHost.scrollLeft;
+      const maxLeft = Math.max(8, scrollHost.clientWidth - menuW - 8);
+      leftInHost = Math.max(8, Math.min(leftInHost, maxLeft));
+
+      menu.style.position = "absolute";
+      menu.style.left = leftInHost + "px";
+      menu.style.right = "auto";
+      menu.style.width = menuW + "px";
+      menu.style.minWidth = menuW + "px";
+      menu.style.zIndex = "2500";
+      menu.style.bottom = "auto";
+
+      const availSpace = openUp ? spaceAbove : spaceBelow;
+      const maxH = Math.max(96, Math.min(defaultOptMax, availSpace - searchOverhead));
+      if (!noScroll && scrollTarget) {
+        scrollTarget.style.maxHeight = maxH + "px";
+      }
+
+      if (openUp) {
+        const menuH = menu.offsetHeight || maxH;
+        menu.style.top = Math.max(6, (rect.top - hostRect.top) + scrollHost.scrollTop - menuH - gapPx) + "px";
+      } else {
+        menu.style.top = ((rect.bottom - hostRect.top) + scrollHost.scrollTop + gapPx) + "px";
+      }
+    } else {
+      const spaceBelow = vh - rect.bottom - 12;
+      const spaceAbove = rect.top - 12;
+      openUp = !noScroll && spaceBelow < desiredMin && spaceAbove > spaceBelow;
+
+      let screenLeft = opts.alignRight ? (rect.right - menuW) : rect.left;
+      screenLeft = Math.max(8, Math.min(screenLeft, vw - menuW - 8));
+      const localLeft = screenLeft - rect.left;
+
+      menu.style.position = "absolute";
+      menu.style.left = localLeft + "px";
+      menu.style.right = "auto";
+      menu.style.width = menuW + "px";
+      menu.style.minWidth = menuW + "px";
+      menu.style.zIndex = "9999";
+
+      const availSpace = openUp ? spaceAbove : spaceBelow;
+      const maxH = Math.max(96, Math.min(defaultOptMax, availSpace - searchOverhead));
+      if (!noScroll && scrollTarget) {
+        scrollTarget.style.maxHeight = maxH + "px";
+      }
+
+      if (openUp) {
+        menu.style.top = "auto";
+        menu.style.bottom = `calc(100% + ${gapPx}px)`;
+      } else {
+        menu.style.bottom = "auto";
+        menu.style.top = `calc(100% + ${gapPx}px)`;
+      }
+    }
+
+    return openUp;
+  }
+  global.positionMenuZeroJitter = positionMenuZeroJitter;
 
   window.addEventListener("resize", () => {
     document.querySelectorAll(".custom-select-wrapper.open").forEach(w => {

@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700;1,800&family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap"
       rel="stylesheet">
   </noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='dropdown.css') }}?v=20261124a">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dropdown.css') }}?v=20261215a">
 
   <style>
     @font-face {
@@ -2215,9 +2215,11 @@
       }
 
       .sheet-content {
+        position: relative;
         padding: 18px 22px;
         overflow-y: auto;
         overflow-x: hidden;
+        overscroll-behavior: contain;
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -2336,6 +2338,7 @@
       }
 
       .sheet-content {
+        position: relative;
         padding: 12px 14px 48px;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
@@ -2877,9 +2880,9 @@
       max-height: 220px;
       overflow-y: auto;
       overscroll-behavior: contain;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      background: #ffffff;
       border: 1.5px solid rgba(21, 64, 106, 0.15);
       border-radius: 11px;
       padding: 4px;
@@ -2887,25 +2890,26 @@
       z-index: 9999;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(-4px) scale(0.97);
+      transform: translateY(-4px);
       transform-origin: top right;
-      transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.18s;
+      transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0.16s;
       pointer-events: none;
+      box-sizing: border-box;
     }
 
     .ps-size-menu.open,
     .ps-size-combo.open .ps-size-menu {
       opacity: 1;
       visibility: visible;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
       pointer-events: auto;
     }
 
     .ps-size-menu.portal-open {
-      position: fixed;
-      z-index: 250000;
+      position: absolute;
+      z-index: 2500;
       right: auto;
       transform-origin: top left;
     }
@@ -2914,7 +2918,13 @@
     .ps-size-combo.drop-up .ps-size-menu {
       top: auto;
       bottom: calc(100% + 5px);
+      transform: translateY(4px);
       transform-origin: bottom right;
+    }
+
+    .ps-size-menu.open.drop-up,
+    .ps-size-combo.open.drop-up .ps-size-menu {
+      transform: translateY(0);
     }
 
     .ps-size-menu.portal-open.drop-up {
@@ -2931,7 +2941,7 @@
       color: #1e293b;
       border-radius: 6px;
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
 
     .ps-size-menu-item:hover {
@@ -5266,7 +5276,7 @@
 
   <!-- Scripts -->
   <script src="{{ url_for('static', filename='nametag.js') }}?v=20261210d"></script>
-  <script src="{{ url_for('static', filename='dropdown.js') }}?v=20261124a"></script>
+  <script src="{{ url_for('static', filename='dropdown.js') }}?v=20261215a"></script>
   <script>
     let currentTab = "single";
     let currentBulkIndex = 0;
@@ -5502,34 +5512,21 @@
 
       function repositionMenu() {
         if (!combo.classList.contains("open")) return;
-        const rect = combo.getBoundingClientRect();
-        const vh = window.innerHeight;
-        const vw = window.innerWidth;
-        const menuW = 135;
-        const leftPos = Math.max(8, Math.min(rect.right - menuW, vw - menuW - 8));
-        const spaceBelow = vh - rect.bottom - 12;
-        const spaceAbove = rect.top - 12;
-        const openUp = spaceBelow < 180 && spaceAbove > spaceBelow;
-
-        menu.style.position = "fixed";
-        menu.style.left = leftPos + "px";
-        menu.style.right = "auto";
-        menu.style.width = menuW + "px";
-        menu.style.zIndex = "250000";
-
-        if (openUp) {
-          combo.classList.add("drop-up");
-          menu.classList.add("drop-up");
-          menu.style.top = "auto";
-          menu.style.bottom = (vh - rect.top + 5) + "px";
-          menu.style.maxHeight = Math.max(100, Math.min(220, spaceAbove)) + "px";
-        } else {
-          combo.classList.remove("drop-up");
-          menu.classList.remove("drop-up");
-          menu.style.bottom = "auto";
-          menu.style.top = (rect.bottom + 5) + "px";
-          menu.style.maxHeight = Math.max(100, Math.min(220, spaceBelow)) + "px";
-        }
+        const scrollHost = combo.closest(".sheet-content, .np-sheet-content");
+        const openUp = typeof window.positionMenuZeroJitter === "function"
+          ? window.positionMenuZeroJitter(menu, combo, scrollHost, {
+              menuW: 135,
+              alignRight: true,
+              desiredMin: 180,
+              defaultOptMax: 220,
+              searchOverhead: 0,
+              gapPx: 5,
+              scrollContainer: menu,
+              onZeroRect: closeMenu
+            })
+          : false;
+        combo.classList.toggle("drop-up", !!openUp);
+        menu.classList.toggle("drop-up", !!openUp);
       }
 
       function openMenu() {
@@ -5545,12 +5542,21 @@
 
         rebuildMenu();
 
-        if (menu.parentNode !== document.body) {
-          document.body.appendChild(menu);
+        const scrollHost = combo.closest(".sheet-content, .np-sheet-content");
+        if (scrollHost) {
+          if (menu.parentNode !== scrollHost) {
+            scrollHost.appendChild(menu);
+          }
+          menu.classList.add("portal-open");
+        } else {
+          if (menu.parentNode !== combo) {
+            combo.appendChild(menu);
+          }
+          menu.classList.remove("portal-open");
         }
 
         combo.classList.add("open");
-        menu.classList.add("open", "portal-open");
+        menu.classList.add("open");
         repositionMenu();
         const sec = combo.closest(".sheet-section");
         if (sec) sec.classList.add("has-open-dropdown");
@@ -5567,6 +5573,7 @@
         menu.style.top = "";
         menu.style.bottom = "";
         menu.style.width = "";
+        menu.style.minWidth = "";
         menu.style.maxHeight = "";
         menu.style.zIndex = "";
         if (menu.parentNode !== combo) {
@@ -5587,12 +5594,6 @@
           openMenu();
         }
       });
-
-      window.addEventListener("scroll", (e) => {
-        if (!combo.classList.contains("open")) return;
-        if (e.target && e.target.closest && e.target.closest(".ps-size-menu")) return;
-        repositionMenu();
-      }, true);
 
       window.addEventListener("resize", () => {
         if (combo.classList.contains("open")) repositionMenu();
