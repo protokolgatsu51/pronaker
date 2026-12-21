@@ -91,12 +91,14 @@ def generate_notepad_route():
     slug = slugify(title)[:40] if title else "notepad"
     filename = f"Notepad_{slug}.pdf"
     
-    return send_file(
+    resp = send_file(
         io.BytesIO(pdf_bytes),
         mimetype="application/pdf",
         as_attachment=True,
         download_name=filename
     )
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
 
 
 

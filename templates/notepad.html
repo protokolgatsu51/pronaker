@@ -3766,7 +3766,7 @@
               <span>Judul Kegiatan</span>
               <span id="titleCounter" style="font-size: 11px; color: #94a3b8;">0 karakter</span>
             </label>
-            <textarea id="inputTitle" class="form-textarea" placeholder="Masukkan Judul Kegiatan"
+            <textarea id="inputTitle" class="form-textarea" autocomplete="off" placeholder="Masukkan Judul Kegiatan"
               oninput="clearNotepadFieldWarns(); updateNotepadPreview()"></textarea>
           </div>
 
@@ -3775,12 +3775,12 @@
             <div class="form-group">
               <div class="form-label">
                 <span>Hari &amp; Tanggal</span>
-                <button type="button" onclick="setTodayDate()" class="btn-text-action">📅 Hari Ini</button>
+                <button type="button" onclick="setTodayDate(false)" class="btn-text-action">📅 Hari Ini</button>
               </div>
               <div class="date-picker-wrapper" id="datePickerWrapper">
                 <div class="date-input-clip">
-                  <input type="text" id="inputDate" class="form-input date-text-input"
-                    placeholder="Pilih Hari &amp; Tanggal" oninput="clearNotepadFieldWarns(); updateNotepadPreview()">
+                  <input type="text" id="inputDate" class="form-input date-text-input" autocomplete="off"
+                    placeholder="Pilih Hari &amp; Tanggal" oninput="isCustomDate = true; clearNotepadFieldWarns(); updateNotepadPreview()">
                 </div>
                 <button type="button" class="btn-calendar-trigger" id="btnCalendarTrigger"
                   onclick="toggleCalendarPopover(event)" title="Buka Kalender Pemilih Tanggal">
@@ -3798,7 +3798,7 @@
             <div class="form-group">
               <div class="form-label">
                 <span>Waktu / Jam</span>
-                <input type="hidden" id="inputTime" value="11.00 WIB">
+                <input type="hidden" id="inputTime" value="11.00 WIB" autocomplete="off">
                 <span class="badge-time-preview" id="badgeTimePreview">11.00 WIB</span>
               </div>
               <div class="time-stepper-widget">
@@ -3810,7 +3810,7 @@
                         <polyline points="18 15 12 9 6 15"></polyline>
                       </svg>
                     </button>
-                    <input type="text" id="timeHourInput" class="time-digit-input" inputmode="numeric" maxlength="2"
+                    <input type="text" id="timeHourInput" class="time-digit-input" inputmode="numeric" maxlength="2" autocomplete="off"
                       value="11" aria-label="Jam" onfocus="this.select()" oninput="onManualTimeInput('hour')"
                       onblur="onManualTimeBlur('hour')" onkeydown="onTimeKeyDown(event, 'hour')">
                     <button type="button" class="time-arrow-btn" onclick="stepHour(-1)" title="Kurangi Jam (▼)">
@@ -3831,7 +3831,7 @@
                         <polyline points="18 15 12 9 6 15"></polyline>
                       </svg>
                     </button>
-                    <input type="text" id="timeMinInput" class="time-digit-input" inputmode="numeric" maxlength="2"
+                    <input type="text" id="timeMinInput" class="time-digit-input" inputmode="numeric" maxlength="2" autocomplete="off"
                       value="00" aria-label="Menit" onfocus="this.select()" oninput="onManualTimeInput('min')"
                       onblur="onManualTimeBlur('min')" onkeydown="onTimeKeyDown(event, 'min')">
                     <button type="button" class="time-arrow-btn" onclick="stepMinute(-15)"
@@ -3844,7 +3844,7 @@
                   </div>
                 </div>
 
-                <select id="timeTzSelect" class="time-tz-select" onchange="onTimezoneChange()">
+                <select id="timeTzSelect" class="time-tz-select" autocomplete="off" onchange="onTimezoneChange()">
                   <option value="WIB" selected>WIB</option>
                   <option value="WITA">WITA</option>
                   <option value="WIT">WIT</option>
@@ -3915,7 +3915,7 @@
                     </div>
 
                     <div class="unified-input-wrap">
-                      <textarea id="unifiedInputText" rows="3" class="form-textarea np-unified-textarea"
+                      <textarea id="unifiedInputText" rows="3" class="form-textarea np-unified-textarea" autocomplete="off"
                         placeholder="Masukkan nama &amp; jabatan pendamping (bisa 1 atau banyak)..."
                         oninput="onUnifiedTextInput(this)"
                         onkeydown="if((event.ctrlKey || event.metaKey) && event.key === 'Enter'){event.preventDefault(); submitUnifiedInput(false);}"></textarea>
@@ -4124,6 +4124,111 @@
 
     let pendampingList = [];
     let pesertaList = [];
+    const NP_SESSION_STORAGE_KEY = "pronaker_notepad_state_v1";
+    let isRestoringNpState = false;
+    let isCustomDate = false;
+
+    function getLocalTodayYmd() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function saveNotepadState() {
+      if (isRestoringNpState) return;
+      try {
+        const titleEl = document.getElementById("inputTitle");
+        const dateEl = document.getElementById("inputDate");
+        const draftEl = document.getElementById("unifiedInputText");
+        const payload = {
+          notepadType: currentNotepadType === "kecil" ? "kecil" : "besar",
+          kecilMode: currentKecilMode || "both",
+          layoutBoth: currentLayoutBoth || "single_page",
+          activeListTab: activeListTab === "peserta" ? "peserta" : "pendamping",
+          activeMobileCarouselRole: activeMobileCarouselRole === "peserta" ? "peserta" : "pendamping",
+          title: titleEl ? titleEl.value : "",
+          date: dateEl ? dateEl.value : "",
+          isCustomDate: Boolean(isCustomDate),
+          savedDateYmd: getLocalTodayYmd(),
+          hour: currentHour,
+          minute: currentMinute,
+          tz: currentTz,
+          pendampingList: Array.isArray(pendampingList) ? pendampingList : [],
+          pesertaList: Array.isArray(pesertaList) ? pesertaList : [],
+          unifiedDraft: draftEl ? draftEl.value : ""
+        };
+        sessionStorage.setItem(NP_SESSION_STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) { }
+    }
+
+    function restoreNotepadState() {
+      try {
+        const raw = sessionStorage.getItem(NP_SESSION_STORAGE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return false;
+
+        isRestoringNpState = true;
+        try {
+          currentNotepadType = saved.notepadType === "kecil" ? "kecil" : "besar";
+          currentKecilMode = saved.kecilMode || "both";
+          currentLayoutBoth = saved.layoutBoth || "single_page";
+          activeListTab = saved.activeListTab === "peserta" ? "peserta" : "pendamping";
+          activeMobileCarouselRole = saved.activeMobileCarouselRole === "peserta" ? "peserta" : "pendamping";
+
+          pendampingList = Array.isArray(saved.pendampingList)
+            ? saved.pendampingList.filter(it => it && typeof it.name === "string").map(it => ({ name: it.name, position: String(it.position || "") }))
+            : [];
+          pesertaList = Array.isArray(saved.pesertaList)
+            ? saved.pesertaList.filter(it => it && typeof it.name === "string").map(it => ({ name: it.name, position: String(it.position || "") }))
+            : [];
+
+          const titleEl = document.getElementById("inputTitle");
+          if (titleEl && typeof saved.title === "string") titleEl.value = saved.title;
+
+          isCustomDate = Boolean(saved.isCustomDate);
+          const todayYmd = getLocalTodayYmd();
+          const dateEl = document.getElementById("inputDate");
+          let targetDateStr = typeof saved.date === "string" ? saved.date : "";
+          if (!isCustomDate && saved.savedDateYmd && saved.savedDateYmd !== todayYmd) {
+            targetDateStr = getTodayFormattedID();
+          }
+          if (!targetDateStr) targetDateStr = getTodayFormattedID();
+          if (dateEl) dateEl.value = targetDateStr;
+          const parsedDate = _parseIndonesianDateInput(targetDateStr);
+          if (parsedDate) {
+            selectedCalendarDate = parsedDate;
+            calViewYear = parsedDate.getFullYear();
+            calViewMonth = parsedDate.getMonth();
+          } else {
+            const now = new Date();
+            selectedCalendarDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            calViewYear = now.getFullYear();
+            calViewMonth = now.getMonth();
+          }
+
+          if (typeof saved.hour === "number" && saved.hour >= 0 && saved.hour <= 23) currentHour = saved.hour;
+          if (typeof saved.minute === "number" && saved.minute >= 0 && saved.minute <= 59) currentMinute = saved.minute;
+          if (["WIB", "WITA", "WIT"].includes(saved.tz)) currentTz = saved.tz;
+
+          const draftEl = document.getElementById("unifiedInputText");
+          if (draftEl && typeof saved.unifiedDraft === "string") {
+            draftEl.value = saved.unifiedDraft;
+            autoSizeUnifiedField(draftEl);
+          }
+
+          updateTimeDisplay(true);
+          renderNameList();
+          setNotepadType(currentNotepadType);
+          setTargetInputRole(activeListTab, { animate: false, syncModal: false, updatePreview: true });
+          return true;
+        } finally {
+          isRestoringNpState = false;
+        }
+      } catch (_) {
+        isRestoringNpState = false;
+        return false;
+      }
+    }
 
     const DEFAULT_PREVIEW_TITLE = "TAMPILAN JUDUL KEGIATAN";
     const SAMPLE_PENDAMPING_PREVIEW = [
@@ -4155,8 +4260,9 @@
       return `${dayName}, ${dayDate} ${monthName} ${year}`;
     }
 
-    function setTodayDate() {
+    function setTodayDate(markCustom = false) {
       const now = new Date();
+      isCustomDate = Boolean(markCustom);
       selectedCalendarDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       calViewYear = now.getFullYear();
       calViewMonth = now.getMonth();
@@ -4228,6 +4334,7 @@
     function selectCalendarDay(year, month, day, e) {
       if (e) e.stopPropagation();
       const d = new Date(year, month, day);
+      isCustomDate = true;
       selectedCalendarDate = d;
       const dayName = DAYS_ID[d.getDay()];
       const monthName = MONTHS_ID[month];
@@ -4403,12 +4510,17 @@
       const mm = String(currentMinute).padStart(2, "0");
       const hEl = document.getElementById("timeHourInput");
       const mEl = document.getElementById("timeMinInput");
+      const tzEl = document.getElementById("timeTzSelect");
       const badge = document.getElementById("badgeTimePreview");
       const input = document.getElementById("inputTime");
 
       if (syncInputs) {
         if (hEl) hEl.value = hh;
         if (mEl) mEl.value = mm;
+        if (tzEl && tzEl.value !== currentTz) {
+          tzEl.value = currentTz;
+          if (typeof syncNotepadDropdowns === "function") syncNotepadDropdowns();
+        }
       }
       const formatted = `${hh}.${mm} ${currentTz}`;
       if (badge) badge.textContent = formatted;
@@ -4579,6 +4691,7 @@
       if (opts.updatePreview !== false && currentNotepadType === "kecil" && pendampingList.length === 0 && pesertaList.length === 0) {
         updateNotepadPreview();
       }
+      saveNotepadState();
     }
 
     function setKecilMode(mode) {
@@ -4978,6 +5091,7 @@
       isUnifiedFromKemnaker = false;
       clearNotepadFieldWarns();
       autoSizeUnifiedField(el);
+      saveNotepadState();
     }
 
     function submitUnifiedInput(silent = false, explicitRole = null) {
@@ -5986,6 +6100,7 @@
       if (prevVpH > 0 && prevScrollY > 0 && Math.abs((window.scrollY || window.pageYOffset || 0) - prevScrollY) > 1) {
         window.scrollTo(0, prevScrollY);
       }
+      saveNotepadState();
     }
 
     function buildPreviewBoxElement({ boxType, isFullBesar = false, title, titleIsPlaceholder = false, date, time, sep, useNum, sections, hideMobileTriggers = false }) {
@@ -6683,9 +6798,15 @@
     }
     window.printNotepad = printNotepad;
 
-    // PDF Download Form Post
-    function generateAndDownloadPDF() {
+    // PDF Download (cache-proof Fetch -> Blob PDF)
+    let isDownloadingNotepadPdf = false;
+    async function generateAndDownloadPDF() {
+      if (isDownloadingNotepadPdf) return;
       if (!validateNotepadInputs()) return;
+      isDownloadingNotepadPdf = true;
+      updateTimeDisplay(true);
+      saveNotepadState();
+
       const data = {
         notepad_type: currentNotepadType,
         kecil_mode: currentNotepadType === "kecil" ? getEffectiveKecilMode() : "both",
@@ -6699,22 +6820,43 @@
         peserta_list: pesertaList
       };
 
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = "/generate_notepad";
-      form.style.display = "none";
-
+      const fd = new FormData();
       for (const [k, v] of Object.entries(data)) {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = k;
-        input.value = typeof v === "object" ? JSON.stringify(v) : v;
-        form.appendChild(input);
+        fd.append(k, typeof v === "object" ? JSON.stringify(v) : String(v));
       }
 
-      document.body.appendChild(form);
-      form.submit();
-      document.body.removeChild(form);
+      try {
+        const res = await fetch("/generate_notepad", {
+          method: "POST",
+          body: fd,
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const header = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
+        const isPdf = header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46;
+        if (!isPdf) throw new Error("Server tidak mengembalikan file PDF yang valid.");
+
+        let fname = `Notepad_${currentNotepadType}.pdf`;
+        const disp = res.headers.get("Content-Disposition") || "";
+        const mUtf8 = disp.match(/filename\*=UTF-8''([^;]+)/i);
+        const mAscii = disp.match(/filename="?([^";\r\n]+)"?/i);
+        if (mUtf8 && mUtf8[1]) fname = decodeURIComponent(mUtf8[1].trim());
+        else if (mAscii && mAscii[1]) fname = mAscii[1].trim();
+
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      } catch (err) {
+        console.error("Gagal mengunduh PDF Note Pad:", err);
+      } finally {
+        isDownloadingNotepadPdf = false;
+      }
     }
 
     // Mobile Bottom-Sheet Modal Controller (Identical UX & Swipe-Down Physics to Name Table)
@@ -7129,14 +7271,32 @@
       }
     }
 
+    function reconcileNotepadOnReturn() {
+      if (!isCustomDate) {
+        const dateEl = document.getElementById("inputDate");
+        const todayStr = getTodayFormattedID();
+        if (dateEl && dateEl.value !== todayStr) {
+          setTodayDate(false);
+        }
+      }
+      updateTimeDisplay(true);
+      adaptNotepadPreviewLayout();
+      updateAllNotepadGliders(false);
+      scheduleDesktopPreviewFollow(true);
+    }
+
     // Initialize on page load
     window.addEventListener("DOMContentLoaded", () => {
       initNotepadDropdowns();
-      setTodayDate();
-      updateTimeDisplay();
-      renderNameList();
-      setNotepadType("besar");
-      setTargetInputRole("pendamping", { animate: false, syncModal: false });
+      const restored = restoreNotepadState();
+      if (!restored) {
+        setTodayDate(false);
+        updateTimeDisplay(true);
+        renderNameList();
+        setNotepadType("besar");
+        setTargetInputRole("pendamping", { animate: false, syncModal: false });
+        saveNotepadState();
+      }
       adaptNotepadPreviewLayout();
       updateAllNotepadGliders(false);
       scheduleDesktopPreviewFollow(true);
@@ -7151,6 +7311,10 @@
       window.addEventListener("load", () => {
         updateAllNotepadGliders(false);
         scheduleDesktopPreviewFollow(true);
+      });
+      window.addEventListener("pageshow", () => reconcileNotepadOnReturn());
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") reconcileNotepadOnReturn();
       });
       window.addEventListener("scroll", () => scheduleDesktopPreviewFollow(false), { passive: true });
       if (typeof ResizeObserver === "function") {

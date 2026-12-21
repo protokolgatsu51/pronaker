@@ -4621,27 +4621,27 @@
               </div>
             </div>
 
-            <form id="single-form" action="{{ url_for('generate_single') }}" method="post">
-              <input type="hidden" name="input_source" id="inputSourceHidden" value="tamu">
-              <input type="hidden" name="content_mode" class="sync-mode-val" value="both">
-              <input type="hidden" name="sides" class="sync-sides-val" value="2">
-              <input type="hidden" name="font_choice" class="sync-font-val" value="Montserrat">
-              <input type="hidden" name="font_name_choice" class="sync-font-name-choice-val" value="Montserrat">
-              <input type="hidden" name="font_pos_choice" class="sync-font-pos-choice-val" value="Montserrat">
-              <input type="hidden" name="font_size_name" class="sync-font-size-name-val" value="auto">
-              <input type="hidden" name="font_size_pos" class="sync-font-size-pos-val" value="auto">
-              <input type="hidden" name="spacing_gap" class="sync-spacing-val" value="40">
-              <input type="hidden" name="spacing_is_manual" class="sync-spacing-manual-val" value="0">
-              <input type="hidden" name="horizontal_offset" class="sync-offset-x-val" value="0">
-              <input type="hidden" name="text_case" class="sync-case-val" value="uppercase">
-              <input type="hidden" name="paper_size" class="sync-paper-val" value="a4">
-              <input type="hidden" name="custom_bg_data" class="sync-bg-val" value="">
-              <input type="hidden" name="custom_font_data" class="sync-font-data-val" value="">
-              <input type="hidden" name="custom_font_name" class="sync-font-name-val" value="">
-              <input type="hidden" name="custom_font_name_data" class="sync-font-name-data-val" value="">
-              <input type="hidden" name="custom_font_name_filename" class="sync-font-name-filename-val" value="">
-              <input type="hidden" name="custom_font_pos_data" class="sync-font-pos-data-val" value="">
-              <input type="hidden" name="custom_font_pos_filename" class="sync-font-pos-filename-val" value="">
+            <form id="single-form" action="{{ url_for('generate_single') }}" method="post" autocomplete="off">
+              <input type="hidden" name="input_source" id="inputSourceHidden" value="tamu" autocomplete="off">
+              <input type="hidden" name="content_mode" class="sync-mode-val" value="both" autocomplete="off">
+              <input type="hidden" name="sides" class="sync-sides-val" value="2" autocomplete="off">
+              <input type="hidden" name="font_choice" class="sync-font-val" value="Montserrat" autocomplete="off">
+              <input type="hidden" name="font_name_choice" class="sync-font-name-choice-val" value="Montserrat" autocomplete="off">
+              <input type="hidden" name="font_pos_choice" class="sync-font-pos-choice-val" value="Montserrat" autocomplete="off">
+              <input type="hidden" name="font_size_name" class="sync-font-size-name-val" value="auto" autocomplete="off">
+              <input type="hidden" name="font_size_pos" class="sync-font-size-pos-val" value="auto" autocomplete="off">
+              <input type="hidden" name="spacing_gap" class="sync-spacing-val" value="40" autocomplete="off">
+              <input type="hidden" name="spacing_is_manual" class="sync-spacing-manual-val" value="0" autocomplete="off">
+              <input type="hidden" name="horizontal_offset" class="sync-offset-x-val" value="0" autocomplete="off">
+              <input type="hidden" name="text_case" class="sync-case-val" value="uppercase" autocomplete="off">
+              <input type="hidden" name="paper_size" class="sync-paper-val" value="a4" autocomplete="off">
+              <input type="hidden" name="custom_bg_data" class="sync-bg-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_data" class="sync-font-data-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_name" class="sync-font-name-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_name_data" class="sync-font-name-data-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_name_filename" class="sync-font-name-filename-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_pos_data" class="sync-font-pos-data-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_pos_filename" class="sync-font-pos-filename-val" value="" autocomplete="off">
 
               <div class="form-group" id="nameGroup">
                 <label for="name" class="form-label">
@@ -4717,27 +4717,27 @@
 
           <!-- Tab 2: Bulk Input (Banyak Sekaligus) -->
           <div id="tabBatchContent" style="display: none;">
-            <form id="batch-form" action="{{ url_for('generate_batch') }}" method="post" enctype="multipart/form-data">
-              <input type="hidden" name="input_source" id="inputSourceHiddenBatch" value="tamu">
-              <input type="hidden" name="content_mode" class="sync-mode-val" value="both">
-              <input type="hidden" name="sides" class="sync-sides-val" value="2">
-              <input type="hidden" name="font_choice" class="sync-font-val" value="Montserrat">
-              <input type="hidden" name="font_name_choice" class="sync-font-name-choice-val" value="Montserrat">
-              <input type="hidden" name="font_pos_choice" class="sync-font-pos-choice-val" value="Montserrat">
-              <input type="hidden" name="font_size_name" class="sync-font-size-name-val" value="auto">
-              <input type="hidden" name="font_size_pos" class="sync-font-size-pos-val" value="auto">
-              <input type="hidden" name="spacing_gap" class="sync-spacing-val" value="40">
-              <input type="hidden" name="spacing_is_manual" class="sync-spacing-manual-val" value="0">
-              <input type="hidden" name="horizontal_offset" class="sync-offset-x-val" value="0">
-              <input type="hidden" name="text_case" class="sync-case-val" value="uppercase">
-              <input type="hidden" name="paper_size" class="sync-paper-val" value="a4">
-              <input type="hidden" name="custom_bg_data" class="sync-bg-val" value="">
-              <input type="hidden" name="custom_font_data" class="sync-font-data-val" value="">
-              <input type="hidden" name="custom_font_name" class="sync-font-name-val" value="">
-              <input type="hidden" name="custom_font_name_data" class="sync-font-name-data-val" value="">
-              <input type="hidden" name="custom_font_name_filename" class="sync-font-name-filename-val" value="">
-              <input type="hidden" name="custom_font_pos_data" class="sync-font-pos-data-val" value="">
-              <input type="hidden" name="custom_font_pos_filename" class="sync-font-pos-filename-val" value="">
+            <form id="batch-form" action="{{ url_for('generate_batch') }}" method="post" enctype="multipart/form-data" autocomplete="off">
+              <input type="hidden" name="input_source" id="inputSourceHiddenBatch" value="tamu" autocomplete="off">
+              <input type="hidden" name="content_mode" class="sync-mode-val" value="both" autocomplete="off">
+              <input type="hidden" name="sides" class="sync-sides-val" value="2" autocomplete="off">
+              <input type="hidden" name="font_choice" class="sync-font-val" value="Montserrat" autocomplete="off">
+              <input type="hidden" name="font_name_choice" class="sync-font-name-choice-val" value="Montserrat" autocomplete="off">
+              <input type="hidden" name="font_pos_choice" class="sync-font-pos-choice-val" value="Montserrat" autocomplete="off">
+              <input type="hidden" name="font_size_name" class="sync-font-size-name-val" value="auto" autocomplete="off">
+              <input type="hidden" name="font_size_pos" class="sync-font-size-pos-val" value="auto" autocomplete="off">
+              <input type="hidden" name="spacing_gap" class="sync-spacing-val" value="40" autocomplete="off">
+              <input type="hidden" name="spacing_is_manual" class="sync-spacing-manual-val" value="0" autocomplete="off">
+              <input type="hidden" name="horizontal_offset" class="sync-offset-x-val" value="0" autocomplete="off">
+              <input type="hidden" name="text_case" class="sync-case-val" value="uppercase" autocomplete="off">
+              <input type="hidden" name="paper_size" class="sync-paper-val" value="a4" autocomplete="off">
+              <input type="hidden" name="custom_bg_data" class="sync-bg-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_data" class="sync-font-data-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_name" class="sync-font-name-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_name_data" class="sync-font-name-data-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_name_filename" class="sync-font-name-filename-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_pos_data" class="sync-font-pos-data-val" value="" autocomplete="off">
+              <input type="hidden" name="custom_font_pos_filename" class="sync-font-pos-filename-val" value="" autocomplete="off">
 
               <!-- Kemnaker Batch Selectors (Auto-filled structure from kemnaker.go.id) -->
               <div id="kemnakerBatchSelectorsContainer" class="kemnaker-selectors-box"
@@ -5830,6 +5830,8 @@
       currentModalBulkIndex = 0;
       update();
       updateBulkData();
+      syncHiddenInputs();
+      saveNametableState();
       if (typeof syncAllModernDropdowns === "function") syncAllModernDropdowns();
       if (typeof fitPreview === "function") fitPreview();
     }
@@ -5953,6 +5955,29 @@
         if (currentGlobalSource === "kemnaker" && (Date.now() - lastKemnakerFetchTime > 30 * 60 * 1000)) {
           loadKemnakerData(false);
         }
+        syncHiddenInputs();
+        if (typeof syncAllModernDropdowns === "function") syncAllModernDropdowns();
+        if (typeof updateAllGliders === "function") updateAllGliders(false);
+        update();
+        if (currentTab === "batch") updateBulkData();
+        if (typeof fitPreview === "function") fitPreview();
+      }
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        restoreNametableState().then((restored) => {
+          if (!restored) {
+            syncHiddenInputs();
+            if (typeof syncAllModernDropdowns === "function") syncAllModernDropdowns();
+            if (typeof updateAllGliders === "function") updateAllGliders(false);
+            update();
+            if (currentTab === "batch") updateBulkData();
+          }
+          if (typeof fitPreview === "function") fitPreview();
+        });
+      } else {
+        syncHiddenInputs();
       }
     });
 
@@ -6439,6 +6464,8 @@
       if (typeof updateSummaryChips === "function") {
         updateSummaryChips();
       }
+      syncHiddenInputs();
+      saveNametableState();
     }
     window.update = update;
 
@@ -6710,6 +6737,104 @@
     // -------------------------------------------------------------------------
     let modalSnapshot = null;
 
+    let isRestoringNtState = false;
+    const NT_SESSION_STORAGE_KEY = "pronaker_nametable_state_v1";
+
+    function saveNametableState() {
+      if (isRestoringNtState) return;
+      try {
+        const snap = captureSettingsSnapshot();
+        const unitSel = document.getElementById("kemnakerUnitSelect");
+        const offSel = document.getElementById("kemnakerOfficialSelect");
+        const batchUnitSel = document.getElementById("kemnakerBatchUnitSelect");
+        const payload = {
+          globalSource: currentGlobalSource || "tamu",
+          tab: currentTab || "single",
+          name: nameInput ? nameInput.value : "",
+          position: positionInput ? positionInput.value : "",
+          bulkData: (document.getElementById("bulk_data") || {}).value || "",
+          kemnakerUnit: unitSel ? unitSel.value : "",
+          kemnakerOfficial: offSel ? offSel.value : "",
+          kemnakerBatchUnit: batchUnitSel ? batchUnitSel.value : "",
+          settings: snap
+        };
+        try {
+          sessionStorage.setItem(NT_SESSION_STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {
+          // Quota fallback: drop large custom binary uploads so core settings & text always persist
+          const slim = {
+            ...payload,
+            settings: {
+              ...snap,
+              bgUrl: snap.customBgData ? BG_TEMPLATE_URL : snap.bgUrl,
+              customBgData: "",
+              customFontNameData: "",
+              customFontNameFilename: "",
+              customFontPosData: "",
+              customFontPosFilename: ""
+            }
+          };
+          sessionStorage.setItem(NT_SESSION_STORAGE_KEY, JSON.stringify(slim));
+        }
+      } catch (_) { }
+    }
+
+    async function restoreNametableState() {
+      try {
+        const raw = sessionStorage.getItem(NT_SESSION_STORAGE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return false;
+
+        isRestoringNtState = true;
+        try {
+          if (saved.settings) {
+            restoreSettingsFromSnapshot(saved.settings);
+          }
+          const targetSource = saved.globalSource === "kemnaker" ? "kemnaker" : "tamu";
+          await setGlobalSource(targetSource);
+          const targetTab = saved.tab === "batch" ? "batch" : "single";
+          switchTab(targetTab);
+
+          if (targetSource === "kemnaker") {
+            const unitSel = document.getElementById("kemnakerUnitSelect");
+            if (unitSel && saved.kemnakerUnit && Array.from(unitSel.options).some(o => o.value === saved.kemnakerUnit)) {
+              unitSel.value = saved.kemnakerUnit;
+              if (typeof onKemnakerUnitChanged === "function") {
+                onKemnakerUnitChanged(true, saved.kemnakerOfficial || "", saved.name || "", saved.position || "");
+              }
+            }
+            const batchUnitSel = document.getElementById("kemnakerBatchUnitSelect");
+            if (batchUnitSel && saved.kemnakerBatchUnit && Array.from(batchUnitSel.options).some(o => o.value === saved.kemnakerBatchUnit)) {
+              batchUnitSel.value = saved.kemnakerBatchUnit;
+              if (typeof onKemnakerBatchUnitChanged === "function") {
+                onKemnakerBatchUnitChanged();
+              }
+            }
+          }
+
+          if (nameInput && typeof saved.name === "string") nameInput.value = saved.name;
+          if (positionInput && typeof saved.position === "string") positionInput.value = saved.position;
+          const bulkEl = document.getElementById("bulk_data");
+          if (bulkEl && typeof saved.bulkData === "string") bulkEl.value = saved.bulkData;
+
+          syncHiddenInputs();
+          if (typeof updateSummaryChips === "function") updateSummaryChips();
+          if (typeof updateAllGliders === "function") updateAllGliders(false);
+          if (typeof syncAllModernDropdowns === "function") syncAllModernDropdowns();
+          update();
+          if (targetTab === "batch") updateBulkData();
+          if (typeof fitPreview === "function") fitPreview();
+          return true;
+        } finally {
+          isRestoringNtState = false;
+        }
+      } catch (_) {
+        isRestoringNtState = false;
+        return false;
+      }
+    }
+
     function captureSettingsSnapshot() {
       return {
         fontNameChoice: currentFontNameChoice,
@@ -6722,6 +6847,7 @@
         isSpacingManual: isSpacingManual,
         horizontalOffset: currentHorizontalOffset,
         textCase: currentTextCase,
+        paperSize: currentPaperSize,
         sides: currentSides,
         contentMode: currentContentMode,
         bgUrl: currentBgUrl,
@@ -6734,6 +6860,10 @@
     }
 
     function syncHiddenInputs() {
+      const hiddenSingle = document.getElementById("inputSourceHidden");
+      const hiddenBatch = document.getElementById("inputSourceHiddenBatch");
+      if (hiddenSingle) hiddenSingle.value = currentGlobalSource || "tamu";
+      if (hiddenBatch) hiddenBatch.value = currentGlobalSource || "tamu";
       document.querySelectorAll(".sync-font-val").forEach(el => el.value = currentFontNameChoice || "Montserrat");
       document.querySelectorAll(".sync-font-name-choice-val").forEach(el => el.value = currentFontNameChoice || "Montserrat");
       document.querySelectorAll(".sync-font-size-name-val").forEach(el => el.value = currentFontSizeName || "auto");
@@ -6743,9 +6873,12 @@
       document.querySelectorAll(".sync-spacing-manual-val").forEach(el => el.value = isSpacingManual ? "1" : "0");
       document.querySelectorAll(".sync-offset-x-val").forEach(el => el.value = (currentHorizontalOffset || 0).toString());
       document.querySelectorAll(".sync-case-val").forEach(el => el.value = currentTextCase || "uppercase");
+      document.querySelectorAll(".sync-paper-val").forEach(el => el.value = currentPaperSize || "a4");
       document.querySelectorAll(".sync-sides-val").forEach(el => el.value = (currentSides || 2).toString());
       document.querySelectorAll(".sync-mode-val").forEach(el => el.value = currentContentMode || "both");
       document.querySelectorAll(".sync-bg-val").forEach(el => el.value = customBgData || "");
+      document.querySelectorAll(".sync-font-data-val").forEach(el => el.value = customFontNameData || "");
+      document.querySelectorAll(".sync-font-name-val").forEach(el => el.value = customFontNameFilename || "");
       document.querySelectorAll(".sync-font-name-data-val").forEach(el => el.value = customFontNameData || "");
       document.querySelectorAll(".sync-font-name-filename-val").forEach(el => el.value = customFontNameFilename || "");
       document.querySelectorAll(".sync-font-pos-data-val").forEach(el => el.value = customFontPosData || "");
@@ -6754,24 +6887,25 @@
 
     function restoreSettingsFromSnapshot(snap) {
       if (!snap) return;
-      currentFontNameChoice = snap.fontNameChoice;
-      currentFontNameFamily = snap.fontNameFamily;
-      currentFontSizeName = snap.fontSizeName;
-      currentFontPosChoice = snap.fontPosChoice;
-      currentFontPosFamily = snap.fontPosFamily;
-      currentFontSizePos = snap.fontSizePos;
-      currentSpacingGap = snap.spacingGap;
+      currentFontNameChoice = snap.fontNameChoice || "Montserrat";
+      currentFontNameFamily = snap.fontNameFamily || '"Montserrat-Bold", Montserrat, sans-serif';
+      currentFontSizeName = snap.fontSizeName || "auto";
+      currentFontPosChoice = snap.fontPosChoice || "Montserrat";
+      currentFontPosFamily = snap.fontPosFamily || '"Montserrat-Bold", Montserrat, sans-serif';
+      currentFontSizePos = snap.fontSizePos || "auto";
+      currentSpacingGap = snap.spacingGap !== undefined ? snap.spacingGap : 40;
       isSpacingManual = snap.isSpacingManual !== undefined ? snap.isSpacingManual : false;
       currentHorizontalOffset = snap.horizontalOffset !== undefined ? snap.horizontalOffset : 0;
-      currentTextCase = snap.textCase;
-      currentSides = snap.sides;
-      currentContentMode = snap.contentMode;
-      currentBgUrl = snap.bgUrl;
-      customBgData = snap.customBgData;
-      customFontNameData = snap.customFontNameData;
-      customFontNameFilename = snap.customFontNameFilename;
-      customFontPosData = snap.customFontPosData;
-      customFontPosFilename = snap.customFontPosFilename;
+      currentTextCase = snap.textCase || "uppercase";
+      currentPaperSize = snap.paperSize || "a4";
+      currentSides = snap.sides !== undefined ? snap.sides : 2;
+      currentContentMode = snap.contentMode || "both";
+      currentBgUrl = snap.bgUrl || BG_TEMPLATE_URL;
+      customBgData = snap.customBgData || "";
+      customFontNameData = snap.customFontNameData || "";
+      customFontNameFilename = snap.customFontNameFilename || "";
+      customFontPosData = snap.customFontPosData || "";
+      customFontPosFilename = snap.customFontPosFilename || "";
 
       // Sync modal controls UI
       const fnSelect = document.getElementById("fontNameSelect");
@@ -6797,6 +6931,7 @@
       if (typeof setTextCaseOption === "function") setTextCaseOption(snap.textCase);
       if (typeof setSidesOption === "function") setSidesOption(snap.sides);
       if (typeof setContentModeOption === "function") setContentModeOption(snap.contentMode);
+      if (typeof setPaperSizeOption === "function") setPaperSizeOption(currentPaperSize);
 
       // Restore Background
       if (typeof setBackgroundUrl === "function") setBackgroundUrl(snap.bgUrl);
@@ -6818,6 +6953,8 @@
       update();
       if (typeof fitPreview === "function") fitPreview();
       if (typeof fitSheetPreview === "function") fitSheetPreview();
+      syncHiddenInputs();
+      saveNametableState();
     }
 
     let lockedModalScrollY = 0;
@@ -7243,6 +7380,8 @@
       }
 
       updateTabGlider(true);
+      syncHiddenInputs();
+      saveNametableState();
     }
 
     // Bulk data parsing & Live Preview logic
@@ -7343,6 +7482,7 @@
       if (currentTab === "batch") {
         renderBulkPreview();
       }
+      saveNametableState();
     }
 
     let currentModalBulkIndex = 0;
@@ -8922,6 +9062,7 @@
       document.querySelectorAll(".sync-paper-val").forEach(el => el.value = currentPaperSize);
       update();
       fitPreview();
+      saveNametableState();
     }
     window.setPaperSizeOption = setPaperSizeOption;
 
@@ -9382,12 +9523,16 @@
     });
 
     // Initial render & responsive layout adapt
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       adaptPreviewLayout();
       initAllModernDropdowns();
-      syncAllModernDropdowns();
-      updateAllGliders(false);
-      update();
+      const restored = await restoreNametableState();
+      if (!restored) {
+        syncHiddenInputs();
+        syncAllModernDropdowns();
+        updateAllGliders(false);
+        update();
+      }
       fitPreview();
       fitFooterBrandText();
       fitHeroTitleText();
