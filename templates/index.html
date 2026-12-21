@@ -2118,14 +2118,14 @@
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.68);
+      background: rgba(15, 23, 42, 0);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       z-index: 99999;
       opacity: 0;
       pointer-events: none;
       visibility: hidden;
-      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
+      transition: background-color 0.28s ease, opacity 0.08s ease 0.24s, visibility 0s linear 0.32s;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2133,9 +2133,11 @@
       touch-action: pan-y;
     }
     .sheet-backdrop.open {
+      background: rgba(15, 23, 42, 0.68);
       opacity: 1;
       pointer-events: auto;
       visibility: visible;
+      transition: background-color 0.24s ease, opacity 0.2s ease, visibility 0s linear 0s;
     }
 
     /* Drawer / Sheet Window */
@@ -2145,7 +2147,8 @@
       box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.38);
       display: flex;
       flex-direction: column;
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
       overflow: hidden;
     }
 
@@ -2159,6 +2162,7 @@
       }
       .sheet-backdrop.open .sheet-drawer {
         transform: scale(1) translateY(0);
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       .sheet-body-layout {
@@ -2274,6 +2278,7 @@
         height: 92dvh;
         border-radius: 24px 24px 0 0;
         transform: translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -2282,6 +2287,7 @@
       }
       .sheet-backdrop.open .sheet-drawer {
         transform: translateY(0);
+        transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       .sheet-body-layout {
@@ -7121,11 +7127,12 @@
         const elapsed = Math.max(1, Date.now() - startTime);
         const velocity = currentDeltaY / elapsed;
         if (currentDeltaY > 75 || (currentDeltaY > 28 && velocity > 0.45)) {
-          drawer.style.transition = "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)";
+          drawer.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)";
           drawer.style.transform = "translateY(100%)";
+          backdrop.classList.remove("open", "kb-active");
           setTimeout(() => {
             cancelOpt2Sheet();
-          }, 160);
+          }, 180);
         } else {
           drawer.style.transition = "transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)";
           drawer.style.transform = "translateY(0)";

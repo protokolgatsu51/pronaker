@@ -688,14 +688,14 @@
     .np-sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.68);
+      background: rgba(15, 23, 42, 0);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       z-index: 99999;
       opacity: 0;
       pointer-events: none;
       visibility: hidden;
-      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
+      transition: background-color 0.28s ease, opacity 0.08s ease 0.24s, visibility 0s linear 0.32s;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -704,9 +704,11 @@
     }
 
     .np-sheet-backdrop.open {
+      background: rgba(15, 23, 42, 0.68);
       opacity: 1;
       pointer-events: auto;
       visibility: visible;
+      transition: background-color 0.24s ease, opacity 0.2s ease, visibility 0s linear 0s;
     }
 
     .np-sheet-drawer {
@@ -723,13 +725,15 @@
       flex-direction: column;
       overflow: hidden;
       transform: translateY(100%);
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
       overscroll-behavior: contain;
       touch-action: pan-y;
     }
 
     .np-sheet-backdrop.open .np-sheet-drawer {
       transform: translateY(0);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .np-sheet-handle-bar {
@@ -7070,11 +7074,12 @@
         const elapsed = Math.max(1, Date.now() - startTime);
         const velocity = currentDeltaY / elapsed;
         if (currentDeltaY > 75 || (currentDeltaY > 28 && velocity > 0.45)) {
-          drawer.style.transition = "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)";
+          drawer.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)";
           drawer.style.transform = "translateY(100%)";
+          backdrop.classList.remove("open", "kb-active");
           setTimeout(() => {
             closeNotepadListSheet();
-          }, 160);
+          }, 180);
         } else {
           drawer.style.transition = "transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)";
           drawer.style.transform = "translateY(0)";
