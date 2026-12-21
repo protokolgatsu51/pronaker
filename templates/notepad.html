@@ -631,6 +631,8 @@
         display: flex;
         justify-content: center;
         align-items: center;
+        gap: calc(8px * var(--np-trig-inv, 1));
+        flex-wrap: wrap;
         padding-top: calc(4px + 4px * var(--np-trig-inv, 1));
         padding-bottom: calc(2px + 4px * var(--np-trig-inv, 1));
       }
@@ -904,6 +906,10 @@
     }
 
     .np-sheet-content[data-modal-role="peserta"] #roleCard_pendamping {
+      display: none !important;
+    }
+
+    .np-sheet-content #unifiedRoleTray {
       display: none !important;
     }
 
@@ -4629,7 +4635,7 @@
       const glider = document.getElementById("unifiedRoleGlider");
       const targetRole = activeListTab === "peserta" ? "peserta" : "pendamping";
       const activeBtn = document.getElementById(`btnTargetRole_${targetRole}`);
-      if (!tray || !glider || !activeBtn || tray.style.display === "none") return;
+      if (!tray || !glider || !activeBtn || tray.style.display === "none" || tray.offsetParent === null) return;
       glider.classList.toggle("is-peserta", targetRole === "peserta");
       updateElementGlider(tray, glider, activeBtn, animate);
     }
@@ -6164,25 +6170,34 @@
         if (showMobileTriggers && sec.role) {
           const trigRow = document.createElement("div");
           trigRow.className = "np-section-trigger-row";
-          const roleCount = sec.role === "pendamping" ? pendampingList.length : pesertaList.length;
-          const roleName = sec.role === "pendamping" ? "Pendamping" : "Peserta";
-          const btnLabel = roleCount > 0 ? `+ ${roleName} (${roleCount})` : `+ Isi ${roleName}`;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `np-preview-trigger-btn${sec.role === "peserta" ? " is-peserta" : ""}`;
-          btn.dataset.triggerRole = sec.role;
-          btn.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openNotepadListSheet(sec.role);
+          const buildTriggerBtn = (roleKey) => {
+            const roleCount = roleKey === "pendamping" ? pendampingList.length : pesertaList.length;
+            const roleName = roleKey === "pendamping" ? "Pendamping" : "Peserta";
+            const btnLabel = roleCount > 0 ? `+ ${roleName} (${roleCount})` : `+ Isi ${roleName}`;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `np-preview-trigger-btn${roleKey === "peserta" ? " is-peserta" : ""}`;
+            btn.dataset.triggerRole = roleKey;
+            btn.onclick = (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              openNotepadListSheet(roleKey);
+            };
+            btn.innerHTML = `
+              <span>${btnLabel}</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            `;
+            return btn;
           };
-          btn.innerHTML = `
-            <span>${btnLabel}</span>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          `;
-          trigRow.appendChild(btn);
+          const showDualKecilTriggers = boxType === "kecil" && sections.length === 1 && (pendampingList.length === 0 || pesertaList.length === 0);
+          if (showDualKecilTriggers) {
+            trigRow.appendChild(buildTriggerBtn("pendamping"));
+            trigRow.appendChild(buildTriggerBtn("peserta"));
+          } else {
+            trigRow.appendChild(buildTriggerBtn(sec.role));
+          }
           secEl.appendChild(trigRow);
         }
         secWrap.appendChild(secEl);
